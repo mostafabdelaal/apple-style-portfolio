@@ -5,11 +5,10 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/larry-xue/apple-style-portfolio"
+    "url": "https://github.com/mostafabdelaal/apple-style-portfolio"
   },
   "author": {
-    "name": "Yujian Xue",
-    "email": "azoux0311@gmail.com"
+    "name": "Mostafa Abdelaal"
   },
   "license": "MIT",
   "scripts": {
@@ -17,19 +16,18 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro build && astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check"
   },
   "dependencies": {
     "astro": "^5.2.5",
     "@astrojs/tailwind": "^5.1.0",
-    "@astrojs/react": "^3.0.10",
     "tailwindcss": "^3.4.1",
-    "gsap": "^3.12.5",
-    "three": "^0.161.0",
-    "@types/three": "^0.161.2",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "@fontsource-variable/inter": "^5.0.16",
-    "@fontsource/source-sans-pro": "^5.1.0"
+    "@fontsource-variable/geist": "^5.2.9",
+    "@fontsource-variable/geist-mono": "^5.2.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.7.3"
   }
 }
