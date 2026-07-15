@@ -1,155 +1,141 @@
 ---
-import Layout from '../layouts/Layout.astro'
-import { ProjectCard } from '../components/ProjectCard'
-import { projects } from '../data/project'
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/project';
 
-// Get unique tags from all projects
-const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort()
+const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort();
 ---
 
 <Layout title="Projects | Modern Developer Portfolio">
-  <main class="min-h-screen py-20 px-4">
-    <div class="container mx-auto max-w-6xl">
-      <!-- Header -->
-      <div class="text-center mb-12">
-        <a href="/" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"
-            ></path>
-          </svg>
-          Back to Home
-        </a>
-        <h1 class="text-4xl font-bold text-blue-900 mb-4">My Projects</h1>
-        <p class="text-blue-600 max-w-2xl mx-auto">Explore my latest projects and experiments. Each project represents a unique challenge and solution.</p>
+  <main class="mx-auto min-h-screen max-w-[1152px] px-4 pb-24 pt-11 sm:px-6">
+    <a href="/" class="btn btn-ghost px-[18px] py-2.5 text-[0.9rem] hover:-translate-x-[3px] hover:translate-y-0">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M11 18l-6-6 6-6"></path>
+      </svg>
+      Back to Home
+    </a>
+
+    <div class="my-10 animate-fade-up">
+      <div
+        class="mb-5 inline-flex items-center gap-2 rounded-full border border-hair bg-surface2 px-[15px] py-[7px] font-mono text-xs tracking-[0.06em] text-content-muted backdrop-blur-xl"
+      >
+        <span class="h-2 w-2 rounded-full bg-accent" style="box-shadow: 0 0 12px var(--glow);"></span>
+        PORTFOLIO
       </div>
+      <h1 class="text-gradient m-0 mb-3 text-[clamp(2.4rem,6vw,4rem)] font-semibold leading-none tracking-[-0.03em]">My Projects</h1>
+      <p class="m-0 max-w-[560px] text-[clamp(1.02rem,2.2vw,1.2rem)] font-light leading-[1.55] text-content-body">
+        Explore my latest projects and experiments. Each project represents a unique challenge and solution.
+      </p>
+    </div>
 
-      <!-- Search and Filter Section -->
-      <div class="bg-white/80 backdrop-blur-lg rounded-3xl p-6 shadow-xl mb-8">
-        <div class="flex flex-col gap-4">
-          <!-- Search and Reset Row -->
-          <div class="flex gap-4">
-            <div class="flex-1">
-              <input
-                type="text"
-                id="search"
-                placeholder="Search projects..."
-                class="w-full px-4 py-2 rounded-xl bg-white border border-blue-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-colors"
-              />
-            </div>
-            <button id="resetFilters" class="px-4 py-2 text-blue-600 border border-blue-100 rounded-xl hover:bg-blue-50 transition-colors"> Reset Filters </button>
-          </div>
+    <div class="glass glass-panel reveal mb-7">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-wrap gap-3">
+          <input type="text" id="search" placeholder="Search projects..." class="field min-w-[220px] flex-1" />
+          <button id="resetFilters" type="button" class="btn btn-ghost rounded-[14px] px-[18px] py-3 text-[0.9rem]">Reset Filters</button>
+        </div>
 
-          <!-- Tags Filter -->
-          <div class="flex-1">
-            <p class="text-sm text-blue-600 mb-2">Filter by tags:</p>
-            <div class="flex flex-wrap gap-2">
-              {
-                allTags.map((tag) => (
-                  <label class="inline-flex items-center">
-                    <input type="checkbox" value={tag} class="tag-checkbox hidden" />
-                    <span class="px-3 py-1 rounded-full border border-blue-100 text-sm cursor-pointer hover:bg-blue-50 transition-colors tag-label">{tag}</span>
-                  </label>
-                ))
-              }
-            </div>
+        <div>
+          <p class="label-mono mb-2.5">FILTER BY TAGS</p>
+          <div class="flex flex-wrap gap-2">
+            {
+              allTags.map((tag) => (
+                <label class="inline-flex cursor-pointer items-center">
+                  <input type="checkbox" value={tag} class="tag-checkbox sr-only" />
+                  <span class="tag-label">{tag}</span>
+                </label>
+              ))
+            }
           </div>
         </div>
       </div>
-
-      <!-- Projects Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projectsGrid">
-        {
-          projects.map((project) => (
-            <div class="project-wrapper">
-              <ProjectCard client:load project={project} />
-            </div>
-          ))
-        }
-      </div>
     </div>
+
+    <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3" id="projectsGrid">
+      {
+        projects.map((project) => (
+          <div class="project-wrapper">
+            <ProjectCard project={project} />
+          </div>
+        ))
+      }
+    </div>
+
+    <p id="noResults" class="hidden py-16 text-center text-content-muted">No projects match your filters.</p>
   </main>
 </Layout>
 
 <script>
-  interface ProjectDataItem {
-    element: Element
-    title: string
-    description: string
-    tags: string[]
+  const searchInput = document.getElementById('search') as HTMLInputElement | null;
+  const grid = document.getElementById('projectsGrid');
+  const resetButton = document.getElementById('resetFilters');
+  const noResults = document.getElementById('noResults');
+  const tagCheckboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.tag-checkbox'));
+
+  if (searchInput && grid && resetButton) {
+    // Snapshot each card's searchable text once, rather than re-reading the DOM per keystroke.
+    const entries = Array.from(grid.children).map((wrapper) => ({
+      wrapper,
+      title: wrapper.querySelector('h3')?.textContent?.toLowerCase() ?? '',
+      description: wrapper.querySelector('p')?.textContent?.toLowerCase() ?? '',
+      tags: Array.from(wrapper.querySelectorAll('[data-tag]')).map((el) => el.getAttribute('data-tag') ?? ''),
+    }));
+
+    const applyFilters = () => {
+      const term = searchInput.value.trim().toLowerCase();
+      const selected = tagCheckboxes.filter((box) => box.checked).map((box) => box.value.toLowerCase());
+      let visible = 0;
+
+      entries.forEach(({ wrapper, title, description, tags }) => {
+        const matchesSearch = title.includes(term) || description.includes(term);
+        const matchesTags = selected.every((tag) => tags.includes(tag));
+        const show = matchesSearch && matchesTags;
+        wrapper.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+
+      noResults?.classList.toggle('hidden', visible > 0);
+    };
+
+    searchInput.addEventListener('input', applyFilters);
+    tagCheckboxes.forEach((box) => box.addEventListener('change', applyFilters));
+
+    resetButton.addEventListener('click', () => {
+      searchInput.value = '';
+      tagCheckboxes.forEach((box) => (box.checked = false));
+      applyFilters();
+    });
   }
-
-  let projectsData: ProjectDataItem[] = []
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const searchInput = document.getElementById('search') as HTMLInputElement
-    const tagCheckboxes = document.querySelectorAll('.tag-checkbox') as NodeListOf<HTMLInputElement>
-    const projectsGrid = document.getElementById('projectsGrid')
-    const resetButton = document.getElementById('resetFilters')
-
-    if (!searchInput || !projectsGrid || !resetButton) return
-
-    // Store initial projects data
-    projectsData = Array.from(projectsGrid.children).map((child) => ({
-      element: child,
-      title: child.querySelector('h3')?.textContent?.toLowerCase() || '',
-      description: child.querySelector('p')?.textContent?.toLowerCase() || '',
-      tags: Array.from(child.querySelectorAll('[data-tag]')).map((tag) => tag.getAttribute('data-tag')?.toLowerCase() || ''),
-    }))
-
-    // Filter function
-    const filterProjects = () => {
-      const searchTerm = searchInput.value.toLowerCase()
-      const selectedTags = Array.from(tagCheckboxes)
-        .filter((checkbox) => checkbox.checked)
-        .map((checkbox) => checkbox.value.toLowerCase())
-
-      projectsData.forEach((project) => {
-        const matchesSearch = project.title.includes(searchTerm) || project.description.includes(searchTerm)
-
-        const matchesTags = selectedTags.length === 0 || selectedTags.every((tag) => project.tags.includes(tag))
-
-        const wrapper = (project.element as Element).closest('.project-wrapper')
-        if (wrapper) {
-          wrapper.classList.toggle('hidden', !(matchesSearch && matchesTags))
-        }
-      })
-    }
-
-    // Reset function
-    const resetFilters = () => {
-      searchInput.value = ''
-      tagCheckboxes.forEach((checkbox) => {
-        checkbox.checked = false
-        const label = checkbox.nextElementSibling
-        if (label) {
-          label.classList.remove('bg-blue-500', 'text-white')
-          label.classList.remove('border-blue-500')
-        }
-      })
-      filterProjects()
-    }
-
-    // Add event listeners
-    searchInput.addEventListener('input', filterProjects)
-    resetButton.addEventListener('click', resetFilters)
-    tagCheckboxes.forEach((checkbox) => {
-      checkbox.addEventListener('change', (e) => {
-        const label = (e.target as HTMLInputElement).nextElementSibling
-        label?.classList.toggle('bg-blue-500', (e.target as HTMLInputElement).checked)
-        label?.classList.toggle('text-white', (e.target as HTMLInputElement).checked)
-        filterProjects()
-      })
-    })
-  })
 </script>
 
 <style>
-  .tag-checkbox:checked + .tag-label {
-    @apply bg-blue-500 text-white border-blue-500;
+  .tag-label {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-family: theme('fontFamily.mono');
+    font-size: 0.78rem;
+    color: var(--text-body);
+    transition:
+      background 0.3s,
+      border-color 0.3s,
+      color 0.3s;
   }
 
-  /* Ensure project wrappers maintain grid layout */
-  .project-wrapper:not(.hidden) {
-    display: block;
+  .tag-label:hover {
+    border-color: rgba(122, 162, 255, 0.35);
+    color: var(--text);
+  }
+
+  .tag-checkbox:checked + .tag-label {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+  }
+
+  .tag-checkbox:focus-visible + .tag-label {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 </style>
