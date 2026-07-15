@@ -1,48 +1,88 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource/source-sans-pro';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import BackgroundFX from '../components/BackgroundFX.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { 
-  title, 
-  description = "A modern personal website template for software developers"
-} = Astro.props;
+const { title, description = 'A modern personal website template for software developers' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <script is:inline>
+      // Resolve the theme before first paint so the page never flashes the wrong mode.
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.dataset.theme = stored ?? (prefersLight ? 'light' : 'dark');
+      })();
+    </script>
   </head>
-  <body class="bg-apple-gray-50 text-apple-gray-500">
-    <slot />
+  <body class="font-sans">
+    <div class="relative min-h-screen overflow-x-hidden" style="background: var(--bg-grad);">
+      <div
+        id="scroll-progress"
+        class="fixed left-0 top-0 z-[70] h-[3px] w-0"
+        style="background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px var(--glow);"
+      >
+      </div>
+
+      <BackgroundFX />
+      <ThemeToggle />
+
+      <div class="relative z-[1]">
+        <slot />
+      </div>
+    </div>
+
+    <script>
+      // Scroll progress bar.
+      const bar = document.getElementById('scroll-progress');
+      if (bar) {
+        const update = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          bar.style.width = `${scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0}%`;
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      }
+
+      // Scroll reveal. Falls back to showing everything when unsupported or unwanted.
+      const revealables = document.querySelectorAll<HTMLElement>('.reveal');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const show = (el: Element) => el.classList.add('is-visible');
+
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealables.forEach(show);
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                show(entry.target);
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+        );
+        revealables.forEach((el) => observer.observe(el));
+        // Safety net: never leave content invisible if the observer misfires.
+        setTimeout(() => revealables.forEach(show), 2600);
+      }
+    </script>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --accent: rgb(0, 122, 255);
-    --accent-dark: rgb(0, 64, 221);
-  }
-  
-  html {
-    font-family: 'SF Pro Display', 'Inter Variable', system-ui, sans-serif;
-    scroll-behavior: smooth;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    overscroll-behavior: none;
-  }
-</style>

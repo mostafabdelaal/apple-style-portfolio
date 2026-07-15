@@ -1,0 +1,47 @@
+---
+/**
+ * Fixed ambient layer: drifting colour orbs, a masked grid, and a noise wash.
+ * Purely decorative and non-interactive — it sits behind every page.
+ */
+const noise =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+---
+
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+  <div
+    class="absolute -top-[8%] left-[8%] h-[44vw] max-h-[640px] w-[44vw] max-w-[640px] rounded-full opacity-[0.42] blur-[90px] animate-float-a"
+    style="background: radial-gradient(circle at 30% 30%, var(--accent), transparent 68%);"
+  >
+  </div>
+  <div
+    class="absolute right-[4%] top-[18%] h-[40vw] max-h-[560px] w-[40vw] max-w-[560px] rounded-full opacity-[0.34] blur-[100px] animate-float-b"
+    style="background: radial-gradient(circle at 60% 40%, var(--accent-2), transparent 68%);"
+  >
+  </div>
+  <div
+    class="absolute bottom-[2%] left-[32%] h-[38vw] max-h-[520px] w-[38vw] max-w-[520px] rounded-full opacity-[0.24] blur-[110px] animate-float-c"
+    style="background: radial-gradient(circle at 50% 50%, #2f6df0, transparent 70%);"
+  >
+  </div>
+  <div
+    class="absolute inset-0"
+    style="
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(1000px 700px at 50% 30%, #000 0%, transparent 80%);
+      -webkit-mask-image: radial-gradient(1000px 700px at 50% 30%, #000 0%, transparent 80%);
+    "
+  >
+  </div>
+  <div class="absolute inset-0 opacity-[0.035] mix-blend-overlay" style={`background-image: ${noise};`}></div>
+</div>
+
+<style>
+  :global(:root) {
+    --grid-line: rgba(255, 255, 255, 0.025);
+  }
+
+  :global(:root[data-theme='light']) {
+    --grid-line: rgba(15, 23, 42, 0.04);
+  }
+</style>
