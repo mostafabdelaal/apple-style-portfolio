@@ -4,22 +4,23 @@ import { projects } from '../data/project';
 
 <div class="glass glass-panel lift h-full">
   <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <h3 class="panel-title">Featured Projects</h3>
+    <h3 class="panel-title">Selected Projects</h3>
     <a href="/projects" class="text-[0.85rem]">View all projects →</a>
   </div>
   <div class="flex flex-col gap-4">
     {
       projects.map((project) => (
-        <a href={project.demoUrl} class="inset inset-hover block rounded-[20px] p-4">
+        <div class="inset inset-hover rounded-[20px] p-4">
           <div class="flex flex-wrap items-start gap-4">
-            <div
+            {project.image && <div
               class="h-24 w-24 flex-shrink-0 overflow-hidden rounded-[15px] border border-hair"
               style="box-shadow: 0 8px 24px -8px var(--shadow-col);"
             >
               <img src={project.image} alt={project.title} width="96" height="96" loading="lazy" class="h-full w-full object-cover" />
-            </div>
+            </div>}
             <div class="min-w-[180px] flex-1">
               <h4 class="m-0 mb-[7px] text-[1.1rem] font-semibold text-content">{project.title}</h4>
+              <p class="m-0 mb-2 font-mono text-[0.72rem] text-content-muted">{project.context} | {project.period}</p>
               <p class="m-0 mb-3 text-[0.88rem] leading-[1.5] text-content-body">{project.description}</p>
               <div class="flex flex-wrap gap-[7px]">
                 {project.tags.map((tag) => (
@@ -28,7 +29,7 @@ import { projects } from '../data/project';
               </div>
             </div>
           </div>
-        </a>
+        </div>
       ))
     }
   </div>

@@ -1,121 +1,48 @@
-# Apple-Style Portfolio Template
+# Mostafa Abdelaal | 个人作品集
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-一个使用 Astro 构建的现代简约作品集模板，设计灵感来自苹果的设计美学。
-
-在线演示: [apple-style-portfolio](https://apple-style-portfolio.larryxue.dev/)
-
-如果这个项目对你有帮助，欢迎给一个 star ⭐️。
-
-## 特性
-
-- 🍎 苹果风格设计美学
-- ⚡️ 使用 Astro 构建，性能优异
-- 🎨 使用 Tailwind CSS 构建样式
-- 🌟 GSAP 动画效果
-- 📱 完全响应式设计
-- 🎬 集成 Three.js 实现 3D 元素
-- ⚛️ 集成 React 组件
-
-## 目录
-
-- [快速开始](#快速开始)
-  - [环境要求](#环境要求)
-  - [安装](#安装)
-  - [开发](#开发)
-  - [生产构建](#生产构建)
-- [部署](#部署)
-  - [使用 Vercel 部署](#使用-vercel-部署)
-  - [使用 Cloudflare Pages 部署](#使用-cloudflare-pages-部署)
-- [技术栈](#技术栈)
-- [许可证](#许可证)
-
-## 快速开始
-
-### 环境要求
-
-- Node.js (v20 或更高版本)
-
-### 安装
-
-1. 克隆仓库：
-
-```bash
-# 克隆仓库
-git clone https://github.com/larry-xue/apple-style-portfolio
-cd apple-style-portfolio
-
-# 或者使用 astro create
-npm create astro@latest -- --template larry-xue/apple-style-portfolio
-```
-
-2. 安装依赖：
-
-```bash
-npm install
-```
-
-### 开发
-
-启动开发服务器：
-
-```bash
-npm run dev
-```
-
-网站将在 `http://localhost:4321` 上运行
-
-### 生产构建
-
-创建生产构建：
-
-```bash
-npm run build
-```
-
-预览生产构建：
-
-```bash
-npm run preview
-```
-
-## 部署
-
-### 使用 Vercel 部署
-
-[![使用 Vercel 部署](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/larry-xue/apple-style-portfolio)
-
-1. Fork 这个仓库
-2. 使用你的 GitHub 账号连接到 Vercel
-3. 选择 fork 的仓库
-4. Vercel 将自动检测 Astro 并配置构建设置
-5. 点击 "Deploy"
-
-### 使用 Cloudflare Pages 部署
-
-[![部署到 Cloudflare Pages](https://img.shields.io/badge/Deploy%20to-Cloudflare%20Pages-orange.svg?logo=cloudflare)](https://dash.cloudflare.com/sign-up)
-
-1. Fork 这个仓库
-2. 登录到 Cloudflare 控制台
-3. 从侧边栏选择 "Pages"
-4. 创建新项目并连接你的 GitHub 仓库
-5. 配置构建设置：
-   - 构建命令：`npm run build`
-   - 构建输出目录：`dist`
-   - Node.js 版本：20.x
-6. 点击 "保存并部署"
+使用 Astro 和 Tailwind CSS 构建的个人作品集。
 
 ## 技术栈
 
-- [Astro](https://astro.build)
-- [React](https://reactjs.org)
-- [Tailwind CSS](https://tailwindcss.com)
-- [GSAP](https://greensock.com/gsap)
-- [Three.js](https://threejs.org)
-- [Inter Font](https://rsms.me/inter)
-- [Source Sans Pro](https://fonts.google.com/specimen/Source+Sans+Pro)
+- Astro（静态输出）
+- TypeScript
+- Tailwind CSS
+- Geist 和 Geist Mono 字体
 
-## 许可证
+## 本地开发
 
-MIT License
+Astro 5.18 支持 Node.js 18.20.8、20.3.0 至 20.x，或 22 及更高版本。建议使用 Node.js 22 或更高版本。
+
+```bash
+git clone https://github.com/mostafabdelaal/apple-style-portfolio.git
+cd apple-style-portfolio
+npm ci
+npm run dev
+```
+
+开发服务器地址：`http://localhost:4321`。
+
+## 生产构建
+
+```bash
+npm run check
+npm run build
+npm run preview
+```
+
+Astro 会将静态网站生成到 `dist/` 目录。
+
+## 部署到 Vercel
+
+1. 将仓库推送到 GitHub。
+2. 在 Vercel 中选择 **Add New Project**，然后导入 `mostafabdelaal/apple-style-portfolio`。
+3. 保留 Astro 自动识别的配置。构建命令为 `npm run build`，输出目录为 `dist`。
+4. 部署后，Vercel 会提供网站地址。之后推送到生产分支时会自动重新构建；其他分支和拉取请求会生成预览部署。
+
+项目不需要环境变量或服务端适配器。
+
+## 自定义域名
+
+在 Vercel 项目的 **Settings > Domains** 中添加域名，然后按照页面显示的记录，在域名服务商处配置 DNS。

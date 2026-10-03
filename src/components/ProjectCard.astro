@@ -9,7 +9,7 @@ const { project } = Astro.props;
 ---
 
 <article class="glass lift flex h-full animate-fade-up flex-col overflow-hidden rounded-[28px]">
-  <div class="relative h-[210px] overflow-hidden border-b border-hair">
+  {project.image && <div class="relative h-[210px] overflow-hidden border-b border-hair">
     <img src={project.image} alt={project.title} loading="lazy" class="h-full w-full object-cover" />
     <div class="absolute inset-0" style="background: linear-gradient(180deg, transparent 40%, rgba(7,8,11,0.55) 100%);"></div>
     {
@@ -19,10 +19,11 @@ const { project } = Astro.props;
         </span>
       )
     }
-  </div>
+  </div>}
 
   <div class="flex flex-1 flex-col p-[26px]">
     <h3 class="m-0 mb-2.5 text-[1.4rem] font-semibold tracking-[-0.02em] text-content">{project.title}</h3>
+    {(project.context || project.period) && <p class="m-0 mb-3 font-mono text-[0.75rem] text-content-muted">{[project.context, project.period].filter(Boolean).join(' | ')}</p>}
     <p class="m-0 mb-[18px] text-[0.94rem] leading-[1.6] text-content-body">{project.description}</p>
 
     <div class="mb-6 flex flex-wrap gap-2">

@@ -1,32 +1,32 @@
 ---
 import { skills } from '../data/skills';
-import type { SkillLevel } from '../types/portfolio';
 
-const levelStyles: Record<SkillLevel, string> = {
-  Expert: 'color:#9db8ff; background:rgba(91,140,255,0.14); border-color:rgba(91,140,255,0.3);',
-  Advanced: 'color:#8fe3b0; background:rgba(80,200,140,0.13); border-color:rgba(80,200,140,0.28);',
-  Intermediate: 'color:#f2cf8a; background:rgba(240,190,90,0.13); border-color:rgba(240,190,90,0.28);',
-};
+const groupedSkills = skills.reduce<Record<string, typeof skills>>((groups, skill) => {
+  (groups[skill.category] ??= []).push(skill);
+  return groups;
+}, {});
 ---
 
 <div class="glass glass-panel lift h-full">
   <h3 class="panel-title mb-5">Skills</h3>
-  <div class="flex flex-col gap-2.5">
+  <div class="flex flex-col gap-4">
     {
-      skills.map((skill) => (
-        <div class="inset flex items-center justify-between rounded-[15px] px-3.5 py-3">
-          <div class="flex items-center gap-3">
-            <span
-              class="flex h-9 w-9 items-center justify-center rounded-[11px] border border-hair bg-surface2 font-mono text-[13px] font-medium"
-              style={`color: ${skill.tint};`}
-            >
-              {skill.abbr}
-            </span>
-            <span class="text-[0.98rem] font-medium text-content">{skill.name}</span>
+      Object.entries(groupedSkills).map(([category, categorySkills]) => (
+        <div>
+          <h4 class="label-mono mb-2">{category.toUpperCase()}</h4>
+          <div class="flex flex-col gap-2">
+            {categorySkills.map((skill) => (
+              <div class="inset flex items-center gap-3 rounded-[15px] px-3.5 py-2.5">
+                <span
+                  class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[11px] border border-hair bg-surface2 font-mono text-[12px] font-medium"
+                  style={`color: ${skill.tint};`}
+                >
+                  {skill.abbr}
+                </span>
+                <span class="text-[0.95rem] font-medium text-content">{skill.name}</span>
+              </div>
+            ))}
           </div>
-          <span class="rounded-full border px-3 py-[5px] text-[0.78rem] font-medium" style={levelStyles[skill.level]}>
-            {skill.level}
-          </span>
         </div>
       ))
     }

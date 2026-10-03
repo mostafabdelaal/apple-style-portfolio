@@ -1,11 +1,8 @@
-export type SkillLevel = 'Expert' | 'Advanced' | 'Intermediate';
-
 export interface Skill {
-  /** Two-letter tile label, e.g. "TS" for TypeScript. */
+  /** Short tile label displayed in the skill list. */
   abbr: string;
   name: string;
-  level: SkillLevel;
-  /** Tile text colour — the language's signature hue. */
+  category: string;
   tint: string;
 }
 

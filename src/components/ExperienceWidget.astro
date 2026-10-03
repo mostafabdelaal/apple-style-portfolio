@@ -53,11 +53,13 @@ import { education, experiences } from '../data/experience';
               </div>
               <span class="pill-neutral">{edu.period}</span>
             </div>
-            <ul class="m-0 flex list-disc flex-col gap-1.5 pl-[18px]">
-              {edu.achievements.map((achievement) => (
-                <li class="text-[0.88rem] leading-[1.5] text-content-body">{achievement}</li>
-              ))}
-            </ul>
+            {edu.achievements.length > 0 && (
+              <ul class="m-0 flex list-disc flex-col gap-1.5 pl-[18px]">
+                {edu.achievements.map((achievement) => (
+                  <li class="text-[0.88rem] leading-[1.5] text-content-body">{achievement}</li>
+                ))}
+              </ul>
+            )}
           </div>
         ))
       }
