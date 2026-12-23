@@ -1,144 +1,187 @@
 ---
-import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { projects } from '../data/project';
+import Layout from '../layouts/Layout.astro';
 
-const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort();
+const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort((a, b) => a.localeCompare(b));
 ---
 
 <Layout
-  title="Projects | Mostafa Abdelaal"
-  description="Software engineering, AI, web, and mobile projects by Mostafa Abdelaal."
+  title="Projects, Mostafa Abdelaal"
+  description="Software engineering, AI, web and mobile projects by Mostafa Abdelaal."
 >
-  <main class="mx-auto min-h-screen max-w-[1152px] px-4 pb-24 pt-11 sm:px-6">
-    <a href="/" class="btn btn-ghost px-[18px] py-2.5 text-[0.9rem] hover:-translate-x-[3px] hover:translate-y-0">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 12H5M11 18l-6-6 6-6"></path>
-      </svg>
-      Back to Home
-    </a>
+  <main id="main" class="wrap">
+    <h1 class="section-title">Projects</h1>
+    <p class="intro">AI, mobile, web and hardware projects from my software engineering degree.</p>
 
-    <div class="my-10 animate-fade-up">
-      <div
-        class="mb-5 inline-flex items-center gap-2 rounded-full border border-hair bg-surface2 px-[15px] py-[7px] font-mono text-xs tracking-[0.06em] text-content-muted backdrop-blur-xl"
-      >
-        <span class="h-2 w-2 rounded-full bg-accent" style="box-shadow: 0 0 12px var(--glow);"></span>
-        PORTFOLIO
-      </div>
-      <h1 class="text-gradient m-0 mb-3 text-[clamp(2.4rem,6vw,4rem)] font-semibold leading-none tracking-[-0.03em]">My Projects</h1>
-      <p class="m-0 max-w-[560px] text-[clamp(1.02rem,2.2vw,1.2rem)] font-light leading-[1.55] text-content-body">
-        Selected projects in software engineering, AI, web, and mobile development.
-      </p>
-    </div>
-
-    <div class="glass glass-panel reveal mb-7">
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-wrap gap-3">
-          <input type="text" id="search" placeholder="Search projects..." class="field min-w-[220px] flex-1" />
-          <button id="resetFilters" type="button" class="btn btn-ghost rounded-[14px] px-[18px] py-3 text-[0.9rem]">Reset Filters</button>
-        </div>
-
+    <form id="filters" class="glass glass-panel" role="search">
+      <div class="search">
+        <label for="search">Search projects</label>
         <div>
-          <p class="label-mono mb-2.5">FILTER BY TAGS</p>
-          <div class="flex flex-wrap gap-2">
-            {
-              allTags.map((tag) => (
-                <label class="inline-flex cursor-pointer items-center">
-                  <input type="checkbox" value={tag} class="tag-checkbox sr-only" />
-                  <span class="tag-label">{tag}</span>
-                </label>
-              ))
-            }
-          </div>
+          <input type="search" id="search" class="field" autocomplete="off" />
+          <button type="reset" class="btn btn-ghost">Clear filters</button>
         </div>
       </div>
-    </div>
+      <fieldset>
+        <legend>Technologies</legend>
+        <div class="tags">
+          {
+            allTags.map((tag) => (
+              <label>
+                <input type="checkbox" value={tag.toLowerCase()} class="sr-only" />
+                <span>{tag}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <p id="result-count" class="sr-only" role="status"></p>
+    </form>
 
-    <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3" id="projectsGrid">
+    <h2 class="sr-only">Results</h2>
+    <div class="grid" id="projects-grid">
       {
         projects.map((project) => (
-          <div class="project-wrapper">
+          <div data-text={[project.title, project.context, project.period, project.description, ...project.tags].join(' ').toLowerCase()}>
             <ProjectCard project={project} />
           </div>
         ))
       }
     </div>
-
-    <p id="noResults" class="hidden py-16 text-center text-content-muted">No projects match your filters.</p>
+    <p id="no-results" hidden>No projects match. Clear the filters to see all of them.</p>
   </main>
 </Layout>
 
 <script>
-  const searchInput = document.getElementById('search') as HTMLInputElement | null;
-  const grid = document.getElementById('projectsGrid');
-  const resetButton = document.getElementById('resetFilters');
-  const noResults = document.getElementById('noResults');
-  const tagCheckboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.tag-checkbox'));
+  const form = document.querySelector<HTMLFormElement>('#filters');
+  const search = document.querySelector<HTMLInputElement>('#search');
+  const count = document.getElementById('result-count');
+  const none = document.getElementById('no-results');
 
-  if (searchInput && grid && resetButton) {
-    // Snapshot each card's searchable text once, rather than re-reading the DOM per keystroke.
-    const entries = Array.from(grid.children).map((wrapper) => ({
-      wrapper,
-      title: wrapper.querySelector('h3')?.textContent?.toLowerCase() ?? '',
-      description: wrapper.querySelector('p')?.textContent?.toLowerCase() ?? '',
-      tags: Array.from(wrapper.querySelectorAll('[data-tag]')).map((el) => el.getAttribute('data-tag') ?? ''),
+  if (form && search) {
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    const entries = [...document.querySelectorAll<HTMLElement>('#projects-grid > div')].map((element) => ({
+      element,
+      text: element.dataset.text ?? '',
+      tags: [...element.querySelectorAll<HTMLElement>('[data-tag]')].map((tag) => tag.dataset.tag),
     }));
 
-    const applyFilters = () => {
-      const term = searchInput.value.trim().toLowerCase();
-      const selected = tagCheckboxes.filter((box) => box.checked).map((box) => box.value.toLowerCase());
-      let visible = 0;
-
-      entries.forEach(({ wrapper, title, description, tags }) => {
-        const matchesSearch = title.includes(term) || description.includes(term);
-        const matchesTags = selected.every((tag) => tags.includes(tag));
-        const show = matchesSearch && matchesTags;
-        wrapper.classList.toggle('hidden', !show);
-        if (show) visible += 1;
+    const apply = () => {
+      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const chosen = boxes.filter((box) => box.checked).map((box) => box.value);
+      let shown = 0;
+      entries.forEach(({ element, text, tags }) => {
+        const match = words.every((word) => text.includes(word)) && chosen.every((tag) => tags.includes(tag));
+        element.hidden = !match;
+        if (match) shown += 1;
       });
-
-      noResults?.classList.toggle('hidden', visible > 0);
+      if (none) none.hidden = shown > 0;
+      if (count) count.textContent = shown === 1 ? '1 project shown' : `${shown} projects shown`;
     };
 
-    searchInput.addEventListener('input', applyFilters);
-    tagCheckboxes.forEach((box) => box.addEventListener('change', applyFilters));
-
-    resetButton.addEventListener('click', () => {
-      searchInput.value = '';
-      tagCheckboxes.forEach((box) => (box.checked = false));
-      applyFilters();
-    });
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('reset', () => setTimeout(apply));
   }
 </script>
 
 <style>
-  .tag-label {
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    font-family: theme('fontFamily.mono');
-    font-size: 0.78rem;
+  main {
+    padding-top: clamp(40px, 8svh, 88px);
+  }
+
+  .section-title {
+    font-size: clamp(2.8rem, 9vw, 6rem);
+  }
+
+  .intro {
+    max-width: 56ch;
+    margin: 16px 0 36px;
+    font-size: 1.1rem;
     color: var(--text-body);
-    transition:
-      background 0.3s,
-      border-color 0.3s,
-      color 0.3s;
   }
 
-  .tag-label:hover {
-    border-color: rgba(122, 162, 255, 0.35);
-    color: var(--text);
+  form {
+    display: grid;
+    gap: 22px;
+    margin-bottom: 28px;
   }
 
-  .tag-checkbox:checked + .tag-label {
-    color: #fff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  :global(html:not(.js)) form {
+    display: none;
+  }
+
+  .search > label,
+  legend {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .search > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .field {
+    flex: 1 1 220px;
+    width: auto;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tags label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .tags span {
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    transition: border-color 0.2s;
+  }
+
+  .tags span:hover {
+    border-color: var(--accent);
+  }
+
+  .tags input:checked + span {
     border-color: transparent;
+    background: linear-gradient(120deg, var(--button-a), var(--button-b));
+    color: #fff;
   }
 
-  .tag-checkbox:focus-visible + .tag-label {
+  .tags input:focus-visible + span {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 24px;
+  }
+
+  #no-results {
+    padding-block: 64px;
+    text-align: center;
+    color: var(--text-body);
   }
 </style>

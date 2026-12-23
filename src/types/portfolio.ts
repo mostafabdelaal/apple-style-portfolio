@@ -1,9 +1,8 @@
-export interface Skill {
-  /** Short tile label displayed in the skill list. */
-  abbr: string;
+export interface SkillGroup {
   name: string;
-  category: string;
-  tint: string;
+  /** Skills that appear in a project or job on this site. */
+  used: string[];
+  also: string[];
 }
 
 export interface Experience {

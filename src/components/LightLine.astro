@@ -1,0 +1,189 @@
+---
+/**
+ * The line of light: starts under the name, turns down the left edge and
+ * follows the scroll. Place it first inside a positioned container; it marks
+ * every [data-stop] in that container.
+ */
+---
+
+<div class="line" aria-hidden="true">
+  <div class="track"></div>
+  <div class="lit"><div class="stroke"></div></div>
+  <div class="tip"><span></span></div>
+</div>
+
+<style>
+  @property --cut {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 0%;
+  }
+
+  @property --open {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+  }
+
+  .line,
+  .track,
+  .lit,
+  .stroke,
+  .tip {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .line {
+    right: auto;
+    width: min(100%, 760px);
+  }
+
+  .track {
+    border: solid var(--border);
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 28px;
+    mask: linear-gradient(90deg, #000 60%, transparent);
+  }
+
+  .stroke {
+    padding: 2px 0 0 2px;
+    border-top-left-radius: 28px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  .lit {
+    left: -12px;
+    padding-left: 12px;
+    clip-path: inset(-12px 0 var(--cut) var(--open));
+    filter: drop-shadow(0 0 7px var(--glow));
+  }
+
+  .stroke {
+    left: 12px;
+  }
+
+  .tip {
+    display: none;
+  }
+
+  .line :global(.stop) {
+    position: absolute;
+    left: -5px;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--hairline);
+    background: var(--bg-base);
+  }
+
+  .lit :global(.stop) {
+    left: 7px;
+    border-color: transparent;
+    background: var(--accent-2);
+  }
+
+  @keyframes open {
+    from {
+      --open: 100%;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      --cut: calc(100% - 130px);
+    }
+  }
+
+  @keyframes travel {
+    from {
+      transform: translateY(calc(-100% + 130px));
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .lit {
+    animation: open 0.9s 0.3s cubic-bezier(0.5, 0, 0.15, 1) both;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .lit {
+        animation:
+          open 0.9s 0.3s cubic-bezier(0.5, 0, 0.15, 1) both,
+          draw 1s linear both;
+      }
+
+      .tip {
+        display: block;
+        animation: travel 1s linear both;
+      }
+
+      /* Separate rules on purpose: the CSS minifier folds a timeline into the
+         animation shorthand beside it, which browsers reject. */
+      .line > .lit {
+        animation-timeline: auto, scroll(root);
+      }
+
+      .line > .tip {
+        animation-timeline: scroll(root);
+      }
+
+      .tip span {
+        position: absolute;
+        bottom: -5px;
+        left: -4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--text);
+        box-shadow:
+          0 0 0 4px var(--glow),
+          0 0 26px 8px var(--glow);
+        animation: appear 0.4s 1s both;
+      }
+    }
+  }
+</style>
+
+<script>
+  // Put a marker on the line level with each section heading.
+  document.querySelectorAll<HTMLElement>('.line').forEach((line) => {
+    const flow = line.parentElement;
+    const lit = line.querySelector('.lit');
+    if (!flow || !lit) return;
+
+    const stops = Array.from(flow.querySelectorAll<HTMLElement>('[data-stop]'), (target) => ({
+      target,
+      // One hollow marker under the light, one filled marker inside it.
+      marks: [line, lit].map((layer) => {
+        const mark = document.createElement('i');
+        mark.className = 'stop';
+        layer.insertBefore(mark, layer === line ? lit : null);
+        return mark;
+      }),
+    }));
+
+    const place = () => {
+      const top = flow.getBoundingClientRect().top;
+      const offsets = stops.map(({ target }) => {
+        const box = target.getBoundingClientRect();
+        return box.top - top + box.height / 2;
+      });
+      stops.forEach(({ marks }, i) => marks.forEach((mark) => (mark.style.top = `${offsets[i]}px`)));
+    };
+
+    new ResizeObserver(place).observe(flow);
+    place();
+  });
+</script>
