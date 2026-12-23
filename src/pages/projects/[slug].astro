@@ -1,0 +1,305 @@
+---
+import LightLine from '../../components/LightLine.astro';
+import LightStop from '../../components/LightStop.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import { projects } from '../../data/project';
+import Layout from '../../layouts/Layout.astro';
+import type { Project } from '../../types/project';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { problem, built, features, part, stack, result } = project.details;
+const name = project.title.split(':')[0];
+---
+
+<Layout
+  title={`${name}, a project by Mostafa Abdelaal`}
+  description={project.summary}
+>
+  <main id="main" class="wrap">
+    <div data-project={project.slug}>
+      <h1><span data-project-title>{project.title}</span></h1>
+      <p class="facts">{[project.context, project.period].filter(Boolean).join(', ')}</p>
+      <div class="picture" data-project-art>
+        {project.image ? <img src={project.image} alt="" /> : project.art && <ProjectArt art={project.art} still />}
+      </div>
+    </div>
+
+    <div class="flow">
+      <LightLine />
+      <section aria-labelledby="problem">
+        <h2 id="problem" data-stop><LightStop />The problem</h2>
+        <p class="large">{problem}</p>
+      </section>
+
+      <section aria-labelledby="built">
+        <h2 id="built" data-stop><LightStop />What I built</h2>
+        <div>
+          <p>{built}</p>
+          {features && <ul class="features">{features.map((feature) => <li>{feature}</li>)}</ul>}
+        </div>
+      </section>
+
+      {
+        part && (
+          <section aria-labelledby="part">
+            <h2 id="part" data-stop><LightStop />My part</h2>
+            <p>{part}</p>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="how">
+        <h2 id="how" data-stop><LightStop />{stack ? 'How it works' : 'Built with'}</h2>
+        {
+          stack ? (
+            <dl>
+              {stack.map(({ name, job }) => (
+                <div>
+                  <dt>{name}</dt>
+                  <dd>{job}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <ul class="tags">{project.tags.map((tag) => <li class="pill">{tag}</li>)}</ul>
+          )
+        }
+      </section>
+
+      {
+        result && (
+          <section aria-labelledby="result">
+            <h2 id="result" data-stop><LightStop />The result</h2>
+            <p class="large">{result}</p>
+          </section>
+        )
+      }
+
+      {
+        (project.demoUrl || project.githubUrl) && (
+          <div class="links">
+            {project.demoUrl && <a href={project.demoUrl} class="btn btn-primary">Open demo</a>}
+            {project.githubUrl && <a href={project.githubUrl} class="btn btn-ghost">View code</a>}
+          </div>
+        )
+      }
+
+      <nav class="next" aria-label="More projects" data-stop>
+        <LightStop wire />
+        <a href={`/projects/${next.slug}`} class="glass" data-project={next.slug}>
+          <span class="thumb" data-project-art>
+            {next.image ? <img src={next.image} alt="" /> : next.art && <ProjectArt art={next.art} still />}
+          </span>
+          <span class="label">
+            Next project
+            <strong><span data-project-title>{next.title}</span></strong>
+          </span>
+        </a>
+      </nav>
+      <a href="/projects" class="btn btn-ghost all">See all projects</a>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    padding-top: clamp(32px, 6svh, 72px);
+  }
+
+  h1 {
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(2.3rem, 6.2vw, 4.8rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  [data-project-title] {
+    display: inline-block;
+  }
+
+  .facts {
+    margin: 18px 0 clamp(24px, 4vw, 40px);
+    font-size: 1.05rem;
+    color: var(--text-body);
+  }
+
+  .picture {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    max-height: clamp(260px, 58svh, 580px);
+    overflow: clip;
+    border-radius: 24px;
+    background: var(--art-bg);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .flow {
+    margin-top: clamp(40px, 6vw, 64px);
+    padding-top: clamp(56px, 7vw, 88px);
+  }
+
+  section {
+    display: grid;
+    gap: 12px 40px;
+  }
+
+  section + section {
+    margin-top: clamp(56px, 7vw, 88px);
+  }
+
+  h2 {
+    align-self: start;
+    margin: 0;
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  section p {
+    max-width: 62ch;
+    margin: 0;
+    padding-top: 3px;
+    font-size: 1.1rem;
+    color: var(--text-body);
+  }
+
+  section .large {
+    max-width: 40ch;
+    padding-top: 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    text-wrap: pretty;
+  }
+
+  .features {
+    display: grid;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding-left: 1.1em;
+    font-size: 1.1rem;
+    list-style: disc;
+  }
+
+  .features ::marker {
+    color: var(--accent-2);
+  }
+
+  dl {
+    max-width: 640px;
+    margin: 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 24px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  dl div:first-child {
+    padding-top: 4px;
+  }
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-body);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 0 0;
+    list-style: none;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 48px;
+  }
+
+  .next {
+    margin: clamp(72px, 9vw, 112px) 0 24px;
+  }
+
+  .next a {
+    display: flex;
+    align-items: stretch;
+    overflow: clip;
+    border-radius: 24px;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .thumb {
+    flex: 0 0 clamp(120px, 28vw, 280px);
+    height: clamp(110px, 18vw, 170px);
+    background: var(--art-bg);
+    overflow: clip;
+  }
+
+  .label {
+    align-self: center;
+    padding: 20px clamp(18px, 3vw, 36px);
+    color: var(--text-body);
+  }
+
+  .label strong {
+    display: block;
+    margin-top: 2px;
+    font-size: clamp(1.15rem, 2.6vw, 1.8rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .next a:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  .next a:active {
+    border-color: var(--accent);
+  }
+
+  @media (min-width: 820px) {
+    section {
+      grid-template-columns: 240px 1fr;
+    }
+  }
+</style>

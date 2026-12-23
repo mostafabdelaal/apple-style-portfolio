@@ -41,9 +41,9 @@ const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort((
     <h2 class="sr-only">Results</h2>
     <div class="grid" id="projects-grid">
       {
-        projects.map((project) => (
-          <div data-text={[project.title, project.context, project.period, project.description, ...project.tags].join(' ').toLowerCase()}>
-            <ProjectCard project={project} />
+        projects.map((project, i) => (
+          <div class={i === 0 ? 'first' : undefined} data-text={[project.title, project.context, project.period, project.description, ...project.tags].join(' ').toLowerCase()}>
+            <ProjectCard project={project} lead={i === 0} />
           </div>
         ))
       }
@@ -66,22 +66,66 @@ const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort((
       tags: [...element.querySelectorAll<HTMLElement>('[data-tag]')].map((tag) => tag.dataset.tag),
     }));
 
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const grid = document.getElementById('projects-grid');
+    const move = { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+
+    /** Cards that stay slide to their new places while the others fade out where they are. */
+    const show = (next: Set<HTMLElement>) => {
+      const changed = entries.some(({ element }) => element.hidden === next.has(element));
+      if (!changed || !grid) return;
+
+      // Measure first: a card may still be moving from the last change.
+      const before = new Map(entries.filter(({ element }) => !element.hidden).map(({ element }) => [element, element.getBoundingClientRect()]));
+      const from = grid.getBoundingClientRect();
+      entries.forEach(({ element }) => {
+        element.getAnimations().forEach((animation) => animation.cancel());
+        element.hidden = !next.has(element);
+      });
+      if (still.matches) return;
+
+      const to = grid.getBoundingClientRect();
+      entries.forEach(({ element }) => {
+        const old = before.get(element);
+        if (!element.hidden) {
+          const box = element.getBoundingClientRect();
+          if (!old) {
+            element.animate([{ opacity: 0, transform: 'scale(0.96)' }, {}], move);
+          } else if (old.left !== box.left || old.top !== box.top) {
+            element.animate([{ transform: `translate(${old.left - box.left}px, ${old.top - box.top}px)` }, {}], move);
+          }
+        } else if (old) {
+          // A copy fades, so the real card leaves the layout and the page's search at once.
+          const ghost = element.cloneNode(true) as HTMLElement;
+          ghost.hidden = false;
+          ghost.inert = true;
+          ghost.className = 'ghost';
+          ghost.style.left = `${old.left - to.left}px`;
+          ghost.style.top = `${old.top - from.top}px`;
+          ghost.style.width = `${old.width}px`;
+          ghost.style.height = `${old.height}px`;
+          grid.append(ghost);
+          ghost.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.96)' }], { duration: 200, easing: 'ease-out' }).finished.finally(() => ghost.remove());
+        }
+      });
+    };
+
     const apply = () => {
       const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
       const chosen = boxes.filter((box) => box.checked).map((box) => box.value);
-      let shown = 0;
-      entries.forEach(({ element, text, tags }) => {
-        const match = words.every((word) => text.includes(word)) && chosen.every((tag) => tags.includes(tag));
-        element.hidden = !match;
-        if (match) shown += 1;
-      });
-      if (none) none.hidden = shown > 0;
-      if (count) count.textContent = shown === 1 ? '1 project shown' : `${shown} projects shown`;
+      const matches = entries.filter(
+        ({ text, tags }) => words.every((word) => text.includes(word)) && chosen.every((tag) => tags.includes(tag))
+      );
+      show(new Set(matches.map(({ element }) => element)));
+      if (none) none.hidden = matches.length > 0;
+      if (count) count.textContent = matches.length === 1 ? '1 project shown' : `${matches.length} projects shown`;
     };
 
     form.addEventListener('input', apply);
     form.addEventListener('submit', (event) => event.preventDefault());
     form.addEventListener('reset', () => setTimeout(apply));
+    // The browser keeps the filters when someone comes back to this page.
+    addEventListener('pageshow', apply);
   }
 </script>
 
@@ -156,6 +200,7 @@ const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort((
     border: 1px solid var(--hairline);
     background: var(--surface-2);
     transition: border-color 0.2s;
+    user-select: none;
   }
 
   .tags span:hover {
@@ -175,8 +220,23 @@ const allTags = [...new Set(projects.flatMap((project) => project.tags))].sort((
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    position: relative;
     gap: 24px;
+  }
+
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .first {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .grid > :global(.ghost) {
+    position: absolute;
+    pointer-events: none;
   }
 
   #no-results {

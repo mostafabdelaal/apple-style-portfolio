@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import startScript from '../scripts/start.js?raw';
 
 interface Props {
   title: string;
@@ -32,19 +33,7 @@ const {
     <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <script is:inline>
-      // Resolve the theme before first paint so the page never flashes the wrong mode.
-      (() => {
-        const root = document.documentElement;
-        root.classList.add('js');
-        let stored = null;
-        try {
-          stored = localStorage.getItem('theme');
-        } catch {}
-        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-        root.dataset.theme = stored ?? (prefersLight ? 'light' : 'dark');
-      })();
-    </script>
+    <script is:inline set:html={startScript} />
   </head>
   <body class="font-sans">
     <a href="#main" class="btn btn-primary fixed left-4 top-4 z-[90] -translate-y-24 focus:translate-y-0">Skip to content</a>
