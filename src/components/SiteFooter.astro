@@ -1,8 +1,6 @@
 ---
 import { contact, profile, socialLinks } from '../data/site';
 import SocialIcon from './SocialIcon.astro';
-
-const timeFormat: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit', timeZone: profile.timeZone };
 ---
 
 <footer class="wrap">
@@ -24,12 +22,11 @@ const timeFormat: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-dig
   </div>
 </footer>
 
-<script is:inline define:vars={{ timeFormat }}>
+<script>
   const clock = document.getElementById('local-time');
   if (clock) {
-    const tick = () => {
-      clock.textContent = `, ${new Date().toLocaleTimeString('en-US', timeFormat)} local time`;
-    };
+    const format = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: clock.dataset.zone });
+    const tick = () => (clock.textContent = `, ${format.format(new Date())} local time`);
     tick();
     setInterval(tick, 20000);
   }
