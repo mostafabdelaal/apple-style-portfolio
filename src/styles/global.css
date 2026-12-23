@@ -1,8 +1,47 @@
 @import 'tailwindcss';
 
+/* System fonts resized to the width and height of Geist, so nothing moves when it
+   arrives. Sizes come from measuring the site's own text in both. */
+@font-face {
+  font-family: 'Geist Fallback';
+  font-weight: 100 449;
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  size-adjust: 102.2%;
+  ascent-override: 98.8%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  font-weight: 450 599;
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  size-adjust: 104.5%;
+  ascent-override: 96.7%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
+  size-adjust: 99.8%;
+  ascent-override: 101.2%;
+  descent-override: 30.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  font-weight: 100 900;
+  src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 100%;
+  ascent-override: 101.0%;
+  descent-override: 30.0%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
-  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  --font-sans: 'Geist Variable', 'Geist', 'Geist Fallback', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
   --color-base: var(--bg-base);
   --color-surface2: var(--surface-2);
   --color-hair: var(--border);
@@ -28,6 +67,8 @@
   --accent-2: #b79bff;
   --button-a: #2f5fd0;
   --button-b: #6d3fd1;
+  /* Success button. Dark enough for white text in both themes. */
+  --button-sent: #136c40;
   --success: #4ade8a;
   --glow: rgb(122 162 255 / 0.45);
   --wash: rgb(98 92 255 / 0.36);
@@ -92,6 +133,17 @@
     line-height: 1.6;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   a {

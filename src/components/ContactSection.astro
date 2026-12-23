@@ -68,7 +68,7 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
 
 <style>
   .lead {
-    max-width: 52ch;
+    max-width: 34.5em;
     margin: 14px 0 32px;
     font-size: 1.1rem;
     color: var(--text-body);
@@ -130,9 +130,8 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
     opacity: 1;
   }
 
-  /* Dark green in both themes, so white text stays readable. */
   button[data-state='sent'] {
-    background: #136c40;
+    background: var(--button-sent);
   }
 
   #form-status {

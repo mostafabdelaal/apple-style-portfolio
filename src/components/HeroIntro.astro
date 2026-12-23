@@ -17,15 +17,15 @@ import { profile } from '../data/site';
   }
 
   .intro > * {
-    animation: settle 0.55s 0.55s var(--ease-out) backwards;
+    animation: settle 0.6s var(--ease-out) backwards;
   }
 
   .intro > :nth-child(2) {
-    animation-delay: 0.61s;
+    animation-delay: 0.05s;
   }
 
   .intro > :nth-child(3) {
-    animation-delay: 0.65s;
+    animation-delay: 0.1s;
   }
 
   :global(.arrived) .intro > * {
@@ -33,7 +33,7 @@ import { profile } from '../data/site';
   }
 
   .role {
-    max-width: 22ch;
+    max-width: 14.8em;
     margin: 0 0 16px;
     font-size: clamp(1.45rem, 3.2vw, 2.3rem);
     font-weight: 500;
@@ -42,7 +42,7 @@ import { profile } from '../data/site';
   }
 
   .tagline {
-    max-width: 56ch;
+    max-width: 37.1em;
     margin: 0 0 28px;
     font-size: clamp(1.02rem, 1.6vw, 1.15rem);
     color: var(--text-body);
@@ -67,9 +67,9 @@ import { profile } from '../data/site';
   }
 
   @keyframes settle {
+    /* Readable from the first frame: this is the text people come for. */
     from {
-      opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(18px);
     }
   }
 </style>

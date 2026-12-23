@@ -13,8 +13,8 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
 
 <header class="site-header">
   <div class="bar glass">
-    <a href="/" class="name" aria-label="Mostafa Abdelaal, home">
-      <span class="full">Mostafa Abdelaal</span>
+    <a href="/" class="name">
+      <span class="full">Mostafa Abdelaal</span><span class="sr-only">, home</span>
       <span class="short" aria-hidden="true">MA</span>
     </a>
     <nav aria-label="Main">
@@ -36,22 +36,41 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
   addEventListener('scroll', shrink, { passive: true });
   shrink();
 
-  // On the home page, mark the section crossing the middle of the screen.
+  // On the home page, mark the section crossing the middle of the screen. The last
+  // one is too short to get there, so it counts once the footer is near.
   const links = document.querySelectorAll<HTMLElement>('nav [data-section]');
   const sections = document.querySelectorAll<HTMLElement>('.flow > section[id]');
-  if (sections.length) {
-    const inView = new Set<string>();
+  const footer = document.querySelector('footer');
+  if (sections.length && footer) {
+    let middle = '';
+    let atEnd = false;
+    const mark = () => {
+      const current = atEnd ? sections[sections.length - 1].id : middle;
+      links.forEach((link) => {
+        if (link.dataset.section === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach(({ target, isIntersecting }) => inView[isIntersecting ? 'add' : 'delete'](target.id));
-        links.forEach((link) => {
-          if (inView.has(link.dataset.section ?? '')) link.setAttribute('aria-current', 'true');
-          else link.removeAttribute('aria-current');
+        entries.forEach(({ target, isIntersecting }) => {
+          if (isIntersecting) middle = target.id;
+          else if (middle === target.id) middle = '';
         });
+        mark();
       },
       { rootMargin: '-45% 0px -54%' }
     );
     sections.forEach((section) => observer.observe(section));
+
+    new IntersectionObserver(
+      ([{ isIntersecting }]) => {
+        atEnd = isIntersecting;
+        mark();
+      },
+      { rootMargin: '0px 0px 40px' }
+    ).observe(footer);
   }
 </script>
 
@@ -148,8 +167,14 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
   }
 
   @media (max-width: 560px) {
+    /* Still read aloud. */
     .full {
-      display: none;
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
     }
 
     .short {
