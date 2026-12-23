@@ -3,10 +3,12 @@ import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = [
-  { href: '/projects', label: 'Projects' },
-  { href: '/#experience', label: 'Experience', optional: true },
-  { href: '/#contact', label: 'Contact' },
+  { href: '/projects', label: 'Projects', section: 'projects' },
+  { href: '/#experience', label: 'Experience', section: 'experience', optional: true },
+  { href: '/#contact', label: 'Contact', section: 'contact' },
 ];
+
+const current = (href: string) => (path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined);
 ---
 
 <header class="site-header">
@@ -18,7 +20,7 @@ const links = [
     <nav aria-label="Main">
       {
         links.map((link) => (
-          <a href={link.href} class:list={{ optional: link.optional }} aria-current={path === link.href ? 'page' : undefined}>
+          <a href={link.href} class:list={{ optional: link.optional }} data-section={link.section} aria-current={current(link.href)}>
             {link.label}
           </a>
         ))
@@ -28,6 +30,31 @@ const links = [
   </div>
 </header>
 
+<script>
+  const header = document.querySelector('.site-header');
+  const shrink = () => header?.classList.toggle('scrolled', scrollY > 40);
+  addEventListener('scroll', shrink, { passive: true });
+  shrink();
+
+  // On the home page, mark the section crossing the middle of the screen.
+  const links = document.querySelectorAll<HTMLElement>('nav [data-section]');
+  const sections = document.querySelectorAll<HTMLElement>('.flow > section[id]');
+  if (sections.length) {
+    const inView = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target, isIntersecting }) => inView[isIntersecting ? 'add' : 'delete'](target.id));
+        links.forEach((link) => {
+          if (inView.has(link.dataset.section ?? '')) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '-45% 0px -54%' }
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
+
 <style>
   .site-header {
     position: sticky;
@@ -36,7 +63,23 @@ const links = [
     padding: 12px clamp(10px, 2vw, 24px) 0;
   }
 
+  /* Page content fades out behind the bar instead of showing above it. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -14px;
+    background: linear-gradient(var(--bg-base) 35%, transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  .scrolled::before {
+    opacity: 1;
+  }
+
   .bar {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -45,6 +88,13 @@ const links = [
     padding: 7px 8px 7px 20px;
     border-radius: 999px;
     background: var(--header);
+    transform-origin: 50% 0;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  /* Scaled, not resized, so the page below never moves. */
+  .scrolled .bar {
+    transform: translateY(-4px) scale(0.965);
   }
 
   .name {
@@ -65,8 +115,8 @@ const links = [
   }
 
   nav a {
-    padding: 9px 14px;
-    border-radius: 999px;
+    position: relative;
+    padding: 10px 14px;
     font-size: 0.95rem;
     color: var(--text-body);
     text-decoration: none;
@@ -77,8 +127,24 @@ const links = [
     color: var(--text);
   }
 
-  nav a[aria-current] {
-    background: var(--surface-2);
+  /* The current place is lit by a piece of the line. */
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 14px 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    opacity: 0;
+    transform: scaleX(0.3);
+    transition:
+      transform 0.25s var(--ease-out),
+      opacity 0.2s;
+  }
+
+  nav a[aria-current]::after {
+    opacity: 1;
+    transform: none;
   }
 
   @media (max-width: 560px) {
@@ -97,6 +163,10 @@ const links = [
 
     nav a {
       padding-inline: clamp(6px, 2.4vw, 10px);
+    }
+
+    nav a::after {
+      inset-inline: clamp(6px, 2.4vw, 10px);
     }
   }
 

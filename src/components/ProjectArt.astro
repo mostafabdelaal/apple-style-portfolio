@@ -8,60 +8,149 @@ import type { Project } from '../types/project';
 
 interface Props {
   art: NonNullable<Project['art']>;
+  /** Show the finished picture without following the scroll. */
+  still?: boolean;
 }
 
-const { art } = Astro.props;
+const { art, still = false } = Astro.props;
 
-// The hand of the ASL letter L, reduced to pixels.
-const pixels = ['01100000', '01100000', '01100000', '01100011', '01111111', '01111110', '01111100', '00111100'].flatMap(
-  (row, y) => [...row].map((on, x) => ({ x, y, on: on === '1' }))
-);
+// The finished room fills a wide frame, so its wall and floor run past the sides.
+const wall = still ? { x: -400, width: 1360 } : { x: 0, width: 560 };
 
-const ridges = [
-  'M150 142c0-14 20-14 20 0 0 22-3 38-10 54',
-  'M136 146c-2-38 48-38 48 0 0 26-3 44-12 64',
-  'M122 158c-8-66 76-66 76 0 0 26-2 40-8 56',
-  'M124 178c2 12 0 24-6 36M108 148c4-76 104-76 104 8 0 16-1 28-4 40',
-  'M110 170c2 10 1 20-3 30M96 132c18-74 128-66 130 24 0 10 0 18-2 26',
+/*
+ * The ASL letter L from the viewer's side: index finger up, thumb out beside
+ * it, the other three folded. Each part is a thick line with round ends, so
+ * the smooth hand and its pixels come from the same shapes.
+ */
+const hand = [
+  { tone: 1, r: 23, from: [80, 178], to: [80, 270] },
+  { tone: 1, r: 29, from: [67, 156], to: [89, 156] },
+  { tone: 2, r: 9.5, from: [45, 131], to: [45, 150] },
+  { tone: 3, r: 9.5, from: [63, 122], to: [63, 148] },
+  { tone: 2, r: 9.5, from: [81, 115], to: [81, 146] },
+  { tone: 3, r: 10.5, from: [101, 46], to: [101, 146] },
+  { tone: 2, r: 10.5, from: [108, 160], to: [152, 142] },
 ];
+
+const distance = (x: number, y: number, [x1, y1]: number[], [x2, y2]: number[]) => {
+  const length = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  const t = Math.min(1, Math.max(0, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length));
+  return Math.hypot(x - x1 - t * (x2 - x1), y - y1 - t * (y2 - y1));
+};
+
+const PITCH = 7;
+const cells: { x: number; y: number; tone: number }[] = [];
+for (let y = 33; y < 240; y += PITCH) {
+  for (let x = 33; x < 166; x += PITCH) {
+    // The part drawn last is the one on top.
+    const part = hand.findLast(({ r, from, to }) => distance(x + 3, y + 3, from, to) <= r);
+    if (part) cells.push({ x, y, tone: part.tone });
+  }
+}
+
+// One path per diagonal and tone keeps the drawing small.
+const waves = new Map<string, { wave: number; tone: number; d: string }>();
+cells.forEach(({ x, y, tone }) => {
+  const wave = Math.floor((x + y - 66) / 28);
+  const key = `${wave}-${tone}`;
+  const path = waves.get(key) ?? { wave, tone, d: '' };
+  path.d += `M${x} ${y}h6v6h-6z`;
+  waves.set(key, path);
+});
+
+// The letter is built from pixels that leave the hand, thumb side first.
+const LETTER = 9;
+const letter = Array.from({ length: 14 }, (_, row) => (row < 11 ? 3 : 8)).flatMap((columns, row) =>
+  Array.from({ length: columns }, (_, column) => ({ x: 214 + column * LETTER, y: 60 + row * LETTER }))
+);
+const sources = cells.filter(({ x, y }) => x > 88 && y < 176);
+const flights = letter.map((cell, i) => {
+  const source = sources[(i * 37) % sources.length];
+  return { ...cell, dx: source.x - cell.x, dy: source.y - cell.y, delay: (i * 53) % 260 };
+});
+
+/* A loop pattern: nested arches whose legs drift to one side, cut to a fingertip. */
+const smooth = (points: number[][]) =>
+  points.reduce((d, [x, y], i) => {
+    if (i === 0) return `M${x} ${y}`;
+    const next = points[i + 1];
+    if (!next) return `${d}L${x} ${y}`;
+    return `${d}Q${x} ${y} ${Math.round((x + next[0]) * 5) / 10} ${Math.round((y + next[1]) * 5) / 10}`;
+  }, '');
+
+const ridges = Array.from({ length: 7 }, (_, ring) => {
+  const r = 5 + ring * 10.5;
+  const crown = 112;
+  const points: number[][] = [];
+  const add = (x: number, y: number) => {
+    const lean = y > crown ? 9 * ((y - crown) / 70) ** 2 : 0;
+    const inside = ((x - 160) / 76) ** 2 + ((y - 120) / 94) ** 2 <= 1;
+    if (inside) points.push([Math.round((x + lean) * 10) / 10, Math.round(y * 10) / 10]);
+  };
+  for (let y = 214; y > crown; y -= 9) add(160 - r, y);
+  for (let a = 180; a >= 0; a -= 180 / (6 + ring * 2)) {
+    add(160 + r * Math.cos((a * Math.PI) / 180), crown - r * 1.16 * Math.sin((a * Math.PI) / 180));
+  }
+  for (let y = crown + 9; y < 214; y += 9) add(160 + r, y);
+
+  // Real ridges break. Cut some of them, at a different place each time.
+  const cut = [0, 0, 0.24, 0.7, 0.36, 0.8, 0.2][ring];
+  const at = Math.round(points.length * cut);
+  return (cut ? [points.slice(0, at), points.slice(at + 1)] : [points]).map(smooth);
+});
 ---
 
 {
   art === 'room' && (
-    <svg class="art room" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a bare room being furnished">
-      <g class="sketch">
-        <path d="M0 300h560M70 70h130v120H70zM135 70v120M70 130h130M250 230h220v70H250zM400 0v70" />
+    <svg class:list={['art room', { follow: !still }]} viewBox={still ? '-130 10 820 390' : '0 0 560 400'} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a bare room being painted and furnished">
+      <defs>
+        <linearGradient id="lamplight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd98a" stop-opacity="0.42" />
+          <stop offset="1" stop-color="#ffd98a" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g class="bare">
+        <path class="plaster" d="M0 0h560v300H0z" />
+        <path class="sketch" d="M0 300h560M92 70h130v120H92zM157 70v120M92 130h130M262 92h72v88h-72zM236 236h236v88H236zM418 0v74M130 284h56v52h-56z" />
+        <path class="measure" d="M92 212h130M92 205v14M222 205v14M236 214h236M236 207v14M472 207v14" />
       </g>
-      <rect class="paint" width="560" height="300" />
+      <rect class="paint" {...wall} height="300" />
       <g class="floor">
-        <rect y="300" width="560" height="100" />
-        <path d="M0 325h560M0 358h560M90 300l-40 100M210 300l-20 100M330 300v100M450 300l24 100" />
+        <rect {...wall} y="300" height="100" />
+        <path d={`M${wall.x} 325h${wall.width}M${wall.x} 358h${wall.width}M90 300l-40 100M210 300l-20 100M330 300v100M450 300l24 100${still ? 'M-30 300l-60 100M570 300l44 100M690 300l64 100' : ''}`} />
+        <path class="skirting" d={`M${wall.x} 296h${wall.width}`} />
       </g>
-      <g class="window">
+      <g transform="translate(22 0)"><g class="window">
         <rect class="sky" x="70" y="70" width="130" height="120" rx="4" />
         <circle class="sun" cx="166" cy="104" r="15" />
+        <path class="hill" d="M70 190v-22c22-16 42-16 66 0 22-18 44-20 64-8v30z" />
         <path class="frame" d="M70 70h130v120H70zM135 70v120M70 130h130" />
-      </g>
-      <g class="frame-art">
+      </g></g>
+      <g transform="translate(-10 0)"><g class="frame-art">
         <rect x="272" y="92" width="72" height="88" rx="3" />
         <path d="M282 168l22-34 14 18 8-10 10 26z" />
-      </g>
-      <g class="lamp">
-        <path class="cord" d="M432 0v74" />
-        <path class="glow" d="M404 104h56l58 196H346z" />
-        <path class="shade" d="M416 74h32l18 32h-68z" />
-      </g>
-      <ellipse class="rug" cx="368" cy="352" rx="168" ry="24" />
-      <g class="sofa">
+      </g></g>
+      <ellipse class="rug" cx="354" cy="352" rx="160" ry="24" />
+      <g transform="translate(-14 0)"><g class="sofa">
         <rect class="back" x="258" y="216" width="222" height="84" rx="20" />
+        <rect class="cushion" x="284" y="232" width="50" height="46" rx="10" />
         <rect class="arm" x="240" y="246" width="38" height="78" rx="17" />
         <rect class="arm" x="460" y="246" width="38" height="78" rx="17" />
-        <rect class="seat" x="272" y="270" width="194" height="46" rx="12" />
+        <path class="seat" d="M272 282c0-7 5-12 12-12h84v46h-84c-7 0-12-5-12-12zM371 270h83c7 0 12 5 12 12v22c0 7-5 12-12 12h-83z" />
         <path class="leg" d="M264 324v14M474 324v14" />
-      </g>
-      <g class="plant">
+      </g></g>
+      <g transform="translate(12 0)"><g class="plant">
         <path class="leaf" d="M142 286c-34-20-40-54-34-74 22 12 36 38 34 74zM146 286c-6-42 6-72 24-86 10 28 4 62-24 86zM148 288c10-24 30-38 52-38-6 24-26 38-52 38z" />
         <path class="pot" d="M118 284h56l-8 52h-40z" />
+      </g></g>
+      <g transform="translate(-14 0)"><g class="lamp">
+        <path class="cord" d="M432 0v74" />
+        <path class="shade" d="M416 74h32l18 32h-68z" />
+      </g>
+      <path class="glow" d="M398 106h68l70 246H328z" fill="url(#lamplight)" /></g>
+      <g class="roller">
+        <path class="handle" d="M8 150h26v64h-16v52" />
+        <rect x="-9" y="96" width="18" height="108" rx="7" />
       </g>
     </svg>
   )
@@ -69,34 +158,39 @@ const ridges = [
 
 {
   art === 'sign' && (
-    <svg class="art play" viewBox="0 0 320 240" role="img" aria-label="Illustration: a hand sign becoming pixels, then the letter L">
-      <g transform="translate(-14 0)"><g class="hand">
-        <rect x="34" y="52" width="20" height="92" rx="10" />
-        <path class="thumb" d="M72 138l42-18" />
-        <rect x="32" y="112" width="60" height="74" rx="20" />
-        <path d="M58 118v26M72 118v26" />
-      </g></g>
-      <g class="grid">
-        {pixels.map(({ x, y, on }) => (
-          <rect class={on ? 'on' : 'off'} x={134 + x * 10} y={80 + y * 10} width="8" height="8" rx="1.5" style={`--d: ${(x + y) * 40}ms`} />
+    <svg class="art play" viewBox="0 0 320 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Illustration: a hand signing the letter L breaks into pixels, which form the letter">
+      <g class="smooth">
+        {hand.map(({ tone, r, from, to }) => (
+          <>
+            <path class="edge" d={`M${from}L${to}`} stroke-width={r * 2 + 5} />
+            <path class={`tone-${tone}`} d={`M${from}L${to}`} stroke-width={r * 2} />
+          </>
         ))}
       </g>
-      <path class="letter" d="M248 78v84h48" pathLength="1" />
+      <g class="pixels">
+        {[...waves.values()].map(({ wave, tone, d }) => (
+          <path class={`tone-${tone}`} d={d} style={`--d: ${wave * 28}ms`} />
+        ))}
+      </g>
+      <g class="letter">
+        {flights.map(({ x, y, dx, dy, delay }) => (
+          <rect x={x} y={y} width="8" height="8" style={`--x: ${dx}px; --y: ${dy}px; --d: ${delay}ms`} />
+        ))}
+      </g>
     </svg>
   )
 }
 
 {
   art === 'fingerprint' && (
-    <svg class="art play" viewBox="0 0 320 240" role="img" aria-label="Illustration: a fingerprint being recognised">
+    <svg class="art play" viewBox="0 0 320 240" role="img" aria-label="Illustration: a fingerprint being read and recognised">
       <g class="ridges">
-        {ridges.map((d, i) => (
-          <path d={d} pathLength="1" style={`--d: ${i * 130}ms`} />
-        ))}
+        {ridges.map((parts, ring) => parts.map((d) => <path d={d} pathLength="1" style={`--d: ${ring * 95}ms`} />))}
       </g>
+      <rect class="scan" x="70" y="22" width="180" height="3" rx="1.5" />
       <g class="tick">
-        <circle cx="226" cy="186" r="21" />
-        <path d="M216 187l7 7 13-15" />
+        <circle cx="228" cy="190" r="22" />
+        <path d="M218 191l7 7 13-15" />
       </g>
     </svg>
   )
@@ -141,10 +235,49 @@ const ridges = [
   }
 
   /* Room */
-  .sketch {
+  .plaster {
+    fill: var(--border-2);
+  }
+
+  .sketch,
+  .measure {
     stroke: var(--text-muted);
     stroke-width: 1.5;
+  }
+
+  .sketch {
     stroke-dasharray: 5 7;
+  }
+
+  .measure {
+    stroke: var(--accent);
+  }
+
+  .skirting {
+    stroke: #f4f6fb;
+    stroke-width: 7;
+    opacity: 0.85;
+  }
+
+  .hill {
+    fill: #7fc9a4;
+  }
+
+  .cushion {
+    fill: #b79bff;
+  }
+
+  .roller {
+    opacity: 0;
+  }
+
+  .roller rect {
+    fill: #f4f6fb;
+  }
+
+  .handle {
+    stroke: #8a6ff0;
+    stroke-width: 6;
   }
 
   .paint {
@@ -160,7 +293,7 @@ const ridges = [
     fill: var(--art-floor);
   }
 
-  .floor path {
+  .floor path:not(.skirting) {
     stroke: rgb(0 0 0 / 0.16);
     stroke-width: 2;
   }
@@ -195,11 +328,6 @@ const ridges = [
 
   .shade {
     fill: #ffd98a;
-  }
-
-  .glow {
-    fill: #ffd98a;
-    opacity: 0.16;
   }
 
   .rug {
@@ -248,10 +376,32 @@ const ridges = [
     }
   }
 
+  @keyframes switch-on {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes roll {
+    0% {
+      opacity: 0;
+    }
+
+    4%,
+    94% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateX(560px);
+    }
+  }
+
   @keyframes pop {
     from {
       opacity: 0;
-      transform: scale(0.7);
+      transform: scale(0.9);
     }
   }
 
@@ -277,96 +427,122 @@ const ridges = [
 
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .room {
+      .follow {
         view-timeline: --room block;
       }
 
-      .room :is(.paint, .floor, .window, .frame-art, .rug, .sofa, .plant, .lamp) {
+      .follow :is(.paint, .floor, .window, .frame-art, .rug, .sofa, .plant, .lamp, .glow, .roller) {
         animation: pop 1s ease-out both;
       }
 
       /* Kept apart from the shorthand; see LightLine.astro. */
-      .room > :is(.paint, .floor, .window, .frame-art, .rug, .sofa, .plant, .lamp) {
+      svg.follow :is(.paint, .floor, .window, .frame-art, .rug, .sofa, .plant, .lamp, .glow, .roller) {
         animation-timeline: --room;
-        animation-range: cover var(--from) cover calc(var(--from) + 11%);
+        animation-range: cover var(--from) cover calc(var(--from) + var(--for, 9%));
       }
 
-      .room .paint {
-        --from: 18%;
+      /* The roller and the paint behind it move together. */
+      .follow :is(.paint, .roller) {
+        --from: 12%;
+        --for: 20%;
+        animation-name: wipe;
+        animation-timing-function: linear;
+      }
+
+      .follow .roller {
+        animation-name: roll;
+      }
+
+      .follow .floor {
+        --from: 20%;
+        --for: 12%;
         animation-name: wipe;
       }
 
-      .room .floor {
-        --from: 22%;
-        animation-name: wipe;
+      .follow .window {
+        --from: 26%;
       }
 
-      .room .window {
-        --from: 27%;
+      .follow .rug {
+        --from: 29%;
       }
 
-      .room .rug {
-        --from: 30%;
-      }
-
-      .room .sofa {
-        --from: 32%;
+      .follow .sofa {
+        --from: 31%;
         animation-name: lift;
       }
 
-      .room .plant {
-        --from: 35%;
+      .follow .plant {
+        --from: 34%;
         animation-name: grow;
       }
 
-      .room .frame-art {
-        --from: 38%;
+      .follow .frame-art {
+        --from: 36%;
       }
 
-      .room .lamp {
-        --from: 40%;
+      .follow .lamp {
+        --from: 37%;
         animation-name: drop;
+      }
+
+      .follow .glow {
+        --from: 46%;
+        --for: 3%;
+        animation-name: switch-on;
       }
     }
   }
 
   /* Hand sign */
-  .hand rect {
-    fill: var(--accent);
+  .tone-1 {
+    --tone: color-mix(in oklab, var(--accent) 62%, var(--art-bg));
   }
 
-  .hand .thumb {
-    stroke: var(--accent);
-    stroke-width: 20;
+  .tone-2 {
+    --tone: color-mix(in oklab, var(--accent) 82%, var(--art-bg));
   }
 
-  .hand path:not(.thumb) {
+  .tone-3 {
+    --tone: var(--accent);
+  }
+
+  .smooth {
+    opacity: 0;
+  }
+
+  .smooth path {
+    stroke: var(--tone);
+  }
+
+  .smooth .edge {
     stroke: var(--art-bg);
-    stroke-width: 2.5;
   }
 
-  .grid .on {
+  .pixels path {
+    fill: var(--tone);
+  }
+
+  /* Slightly oversized, so the pixels close up into a solid letter. */
+  .letter rect {
     fill: var(--accent-2);
-  }
-
-  .grid .off {
-    fill: var(--border);
-  }
-
-  .letter {
-    stroke: var(--text);
-    stroke-width: 15;
-    stroke-dasharray: 1;
+    transform: scale(1.16);
   }
 
   /* Fingerprint */
   .ridges {
     stroke: var(--accent);
-    stroke-width: 7;
+    stroke-width: 5.5;
   }
 
   .ridges path {
     stroke-dasharray: 1;
+  }
+
+  .scan {
+    fill: var(--accent-2);
+    opacity: 0;
+    filter: drop-shadow(0 0 6px var(--accent-2));
   }
 
   .tick circle {
@@ -381,7 +557,7 @@ const ridges = [
   }
 
   .tick,
-  .grid rect,
+  .letter rect,
   .pack {
     transform-origin: center;
   }
@@ -449,20 +625,71 @@ const ridges = [
     }
   }
 
-  .play :where(.hand, .grid rect, .letter, .ridges path, .tick, .pack) {
-    animation: pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes dissolve {
+    from {
+      opacity: 1;
+    }
   }
 
-  .play .grid rect {
-    animation-delay: calc(0.35s + var(--d));
+  @keyframes develop {
+    from {
+      opacity: 0;
+    }
   }
 
-  .play .letter {
-    animation: trace 0.45s 1s ease-out both;
+  @keyframes fly {
+    0% {
+      opacity: 0;
+      transform: translate(var(--x), var(--y)) scale(0.75);
+    }
+
+    12% {
+      opacity: 1;
+    }
+
+    80% {
+      transform: none;
+    }
+  }
+
+  @keyframes scan {
+    0% {
+      opacity: 0;
+    }
+
+    12%,
+    88% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(190px);
+    }
+  }
+
+  .play :where(.tick, .pack) {
+    animation: pop 0.35s var(--ease-out) both;
+  }
+
+  .play .smooth {
+    animation: dissolve 0.25s 0.5s both;
+  }
+
+  .play .pixels path {
+    animation: develop 0.12s calc(0.15s + var(--d)) both;
+  }
+
+  .play .letter rect {
+    animation: fly 0.65s calc(0.5s + var(--d)) var(--ease-move) both;
   }
 
   .play .ridges path {
-    animation: trace 0.65s var(--d) ease-out both;
+    animation: trace 0.5s var(--d) ease-out both;
+  }
+
+  .play .scan {
+    animation: scan 0.95s 0.1s cubic-bezier(0.45, 0, 0.55, 1);
   }
 
   .play .tick {
@@ -470,11 +697,11 @@ const ridges = [
   }
 
   .play .left {
-    animation: fan-left 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fan-left 0.6s var(--ease-out) both;
   }
 
   .play .right {
-    animation: fan-right 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fan-right 0.6s var(--ease-out) both;
   }
 
   .play .front {
@@ -483,6 +710,11 @@ const ridges = [
 
   .play .pack ~ .tick {
     animation-delay: 0.6s;
+  }
+
+  /* A picture that grew out of a card arrives finished. */
+  :global(.arrived) .play:not(.replay) * {
+    animation: none;
   }
 
   /* Hold the first frame until the picture is on screen. */
@@ -495,6 +727,7 @@ const ridges = [
   const arts = document.querySelectorAll<SVGElement>('.art.play');
 
   const replay = (art: SVGElement) => {
+    art.classList.add('replay');
     if (art.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running')) return;
     art.getAnimations({ subtree: true }).forEach((animation) => {
       animation.cancel();
@@ -514,7 +747,7 @@ const ridges = [
 
   arts.forEach((art) => {
     observer.observe(art);
-    const card = art.closest('article') ?? art;
+    const card = art.closest('article, [data-project]') ?? art;
     card.addEventListener('pointerenter', () => art.classList.contains('seen') && replay(art));
   });
 </script>

@@ -70,9 +70,11 @@
     const y = box.top + box.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 
-    document
-      .startViewTransition(apply)
-      .ready.then(() =>
+    root.classList.add('theming');
+    const transition = document.startViewTransition(apply);
+    transition.finished.finally(() => root.classList.remove('theming'));
+    transition.ready
+      .then(() =>
         root.animate(
           { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
           { duration: 500, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
