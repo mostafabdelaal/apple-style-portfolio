@@ -714,7 +714,7 @@ const ridges = Array.from({ length: 7 }, (_, ring) => {
 
   /* A picture that grew out of a card arrives finished. */
   :global(.arrived) .play:not(.replay) * {
-    animation: none;
+    animation: none !important;
   }
 
   /* Hold the first frame until the picture is on screen. */
@@ -735,6 +735,10 @@ const ridges = Array.from({ length: 7 }, (_, ring) => {
     });
   };
 
+  // A mouse already resting on a card as the page appears is not a hover.
+  let quietUntil = 0;
+  addEventListener('pageshow', () => (quietUntil = performance.now() + 700));
+
   const observer = new IntersectionObserver(
     (entries) =>
       entries.forEach(({ isIntersecting, target }) => {
@@ -748,6 +752,6 @@ const ridges = Array.from({ length: 7 }, (_, ring) => {
   arts.forEach((art) => {
     observer.observe(art);
     const card = art.closest('article, [data-project]') ?? art;
-    card.addEventListener('pointerenter', () => art.classList.contains('seen') && replay(art));
+    card.addEventListener('pointerenter', () => art.classList.contains('seen') && performance.now() > quietUntil && replay(art));
   });
 </script>

@@ -319,7 +319,11 @@
   object-fit: cover;
 }
 
-/* Scale the title by its width; the two sizes can wrap differently. */
+/* The two sizes of a title can wrap differently, so the old one leaves early. */
+::view-transition-old(project-title) {
+  animation-duration: 0.12s;
+}
+
 ::view-transition-old(project-title),
 ::view-transition-new(project-title) {
   width: 100%;
