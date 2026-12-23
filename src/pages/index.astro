@@ -6,10 +6,11 @@ import HeroIntro from '../components/HeroIntro.astro';
 import LightLine from '../components/LightLine.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
 import SkillsSection from '../components/SkillsSection.astro';
+import { homeSchema } from '../data/schema';
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Mostafa Abdelaal, Software Engineer in Cairo">
+<Layout title="Mostafa Abdelaal, Software Engineer in Cairo" schema={homeSchema}>
   <main id="main" class="wrap">
     <Hero />
     <div class="flow">

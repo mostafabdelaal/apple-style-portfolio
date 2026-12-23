@@ -1,9 +1,10 @@
 ---
 import { education, experiences } from '../data/experience';
+import LightStop from './LightStop.astro';
 ---
 
 <section id="experience" aria-labelledby="experience-title">
-  <h2 id="experience-title" class="section-title" data-stop>Experience and education</h2>
+  <h2 id="experience-title" class="section-title" data-stop><LightStop />Experience and education</h2>
   {
     experiences.map((job) => (
       <div class="entry">
@@ -59,7 +60,7 @@ import { education, experiences } from '../data/experience';
   ul {
     display: grid;
     gap: 8px;
-    max-width: 68ch;
+    max-width: 45.1em;
     margin: 16px 0 0;
     padding-left: 1.1em;
     list-style: disc;

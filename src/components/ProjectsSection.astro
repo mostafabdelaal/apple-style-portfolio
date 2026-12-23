@@ -1,5 +1,6 @@
 ---
 import { projects } from '../data/project';
+import LightStop from './LightStop.astro';
 import ProjectCard from './ProjectCard.astro';
 
 const [lead, ...others] = projects;
@@ -7,23 +8,178 @@ const [lead, ...others] = projects;
 
 <section id="projects" aria-labelledby="projects-title">
   <h2 id="projects-title" class="sr-only">Projects</h2>
-  <div data-stop><ProjectCard project={lead} lead /></div>
+  <div class="stage" data-stop>
+    <LightStop wire />
+    <ProjectCard project={lead} lead />
+    <i class="pulse" aria-hidden="true"></i>
+  </div>
+  {/* On wide screens the line splits here and feeds the three cards in parallel. */}
   <div class="others" data-stop>
-    {others.map((project) => <ProjectCard project={project} />)}
+    <LightStop />
+    <i class="bus" aria-hidden="true"></i>
+    {
+      others.map((project) => (
+        <div class="stage" data-stop>
+          <LightStop wire />
+          <i class="drop" aria-hidden="true" />
+          <ProjectCard project={project} />
+          <i class="pulse" aria-hidden="true" />
+        </div>
+      ))
+    }
   </div>
   <a href="/projects" class="btn btn-ghost">Search all projects</a>
 </section>
 
 <style>
+  .stage {
+    --stop-y: 56px;
+  }
+
   .others {
     display: grid;
     gap: 24px;
     margin-block: 24px 32px;
   }
 
+  .others > :global(.node),
+  .bus,
+  .drop {
+    display: none;
+  }
+
+  /* The card's edge catches the light as it arrives. */
+  .pulse {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--accent);
+    border-radius: 24px;
+    box-shadow: 0 10px 50px -8px var(--glow);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    45% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes across {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes down {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse {
+        animation: pulse 1ms linear both;
+      }
+
+      /* Kept apart from the shorthand; see LightLine.astro. */
+      .stage > .pulse {
+        animation-timeline: scroll(root);
+        animation-range: calc(var(--at, 0px) + 90px) calc(var(--at, 0px) + 420px);
+      }
+    }
+  }
+
   @media (min-width: 720px) {
+    .stage {
+      --stop-y: 50%;
+    }
+
     .others {
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      --drop: 60px;
+      --stop-y: calc(var(--drop) / 2);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 0;
+      padding-top: var(--drop);
+    }
+
+    .others .stage > :global(:is(.node, .wire)) {
+      display: none;
+    }
+
+    .others > :global(.node) {
+      display: block;
+    }
+
+    .bus,
+    .drop {
+      display: block;
+      position: absolute;
+      background: var(--border);
+      pointer-events: none;
+    }
+
+    .bus {
+      top: calc(var(--drop) / 2 - 1px);
+      left: calc(var(--gutter) * -1 + 8px);
+      /* Ends above the middle of the last card. */
+      right: calc((100% - 48px) / 6 - 1px);
+      height: 2px;
+    }
+
+    .drop {
+      top: calc(var(--drop) / -2);
+      left: calc(50% - 1px);
+      width: 2px;
+      height: calc(var(--drop) / 2);
+    }
+
+    .bus::after,
+    .drop::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent-2);
+      transform-origin: 0 0;
+    }
+
+    .drop::after {
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    }
+
+    @supports (animation-timeline: scroll()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .bus::after {
+          animation: across 1ms linear both;
+        }
+
+        .drop::after {
+          animation: down 1ms linear both;
+        }
+
+        .others > .bus::after,
+        .stage > .drop::after {
+          animation-timeline: scroll(root);
+        }
+
+        .others > .bus::after {
+          animation-range: calc(var(--at, 0px) + 10px) calc(var(--at, 0px) + 150px);
+        }
+
+        /* Each branch starts as the light passes above it. */
+        .stage > .drop::after {
+          animation-range: calc(var(--at, 0px) + var(--pass, 45px)) calc(var(--at, 0px) + var(--pass, 45px) + 45px);
+        }
+
+        .stage:nth-of-type(2) {
+          --pass: 95px;
+        }
+
+        .stage:nth-of-type(3) {
+          --pass: 145px;
+        }
+      }
     }
   }
 </style>

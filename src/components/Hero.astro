@@ -13,11 +13,11 @@ const names = profile.name.split(' ');
 <style>
   h1 {
     margin: 0;
-    padding-block: clamp(28px, 7svh, 76px) clamp(18px, 3svh, 30px);
-    font-size: clamp(3.2rem, min(15.5vw, 24svh), 10.5rem);
+    padding-block: clamp(24px, 5.5svh, 64px) clamp(18px, 3svh, 32px);
+    font-size: clamp(3.2rem, min(22vw, 21svh), 14rem);
     font-weight: 650;
-    line-height: 0.94;
-    letter-spacing: -0.055em;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
   }
 
   .mask {
@@ -30,11 +30,15 @@ const names = profile.name.split(' ');
 
   .word {
     display: block;
-    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: rise 0.8s var(--ease-out) backwards;
   }
 
   .mask + .mask .word {
-    animation-delay: 0.09s;
+    animation-delay: 0.08s;
+  }
+
+  :global(.arrived) .word {
+    animation: none;
   }
 
   @keyframes rise {

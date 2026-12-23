@@ -1,5 +1,6 @@
 ---
 import { contact, socialLinks } from '../data/site';
+import LightStop from './LightStop.astro';
 import SocialIcon from './SocialIcon.astro';
 
 // The form appears once api/contact.ts has its keys; see README.
@@ -7,7 +8,7 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
 ---
 
 <section id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title" class="section-title" data-stop>Contact me</h2>
+  <h2 id="contact-title" class="section-title" data-stop><LightStop />Contact me</h2>
   <p class="lead">Hiring, or planning something I could help build? {formReady ? 'Send me a message.' : 'Email me.'}</p>
 
   <div class:list={['layout', { split: formReady }]}>
@@ -39,7 +40,14 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
     <div class="direct">
       <div class="email">
         <a href={`mailto:${contact.email}`}>{contact.email}</a>
-        <button type="button" id="copy-email" class="btn btn-ghost" data-email={contact.email}>Copy email</button>
+        <button type="button" id="copy-email" class="btn btn-ghost" data-email={contact.email}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="sheets" d="M9 9h11v11H9zM5 15H4V4h11v1" />
+            <path class="done" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
+          </svg>
+          Copy email
+        </button>
+        <span id="copy-status" class="sr-only" role="status"></span>
       </div>
       <ul>
         <li><a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a></li>
@@ -60,7 +68,7 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
 
 <style>
   .lead {
-    max-width: 52ch;
+    max-width: 34.5em;
     margin: 14px 0 32px;
     font-size: 1.1rem;
     color: var(--text-body);
@@ -89,6 +97,41 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
   .trap {
     position: absolute;
     left: -9999px;
+  }
+
+  button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sheets {
+    transition: opacity 0.15s;
+  }
+
+  .done {
+    stroke: var(--success);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition: stroke-dashoffset 0.25s var(--ease-out);
+  }
+
+  .copied .sheets {
+    opacity: 0;
+  }
+
+  .copied .done {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  button[data-state='sent'] {
+    background: var(--button-sent);
   }
 
   #form-status {
@@ -163,14 +206,22 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
 
 <script>
   const copy = document.getElementById('copy-email');
+  const copyStatus = document.getElementById('copy-status');
+  let copyTimer = 0;
   copy?.addEventListener('click', async () => {
+    let message = 'Email copied';
     try {
       await navigator.clipboard.writeText(copy.dataset.email ?? '');
-      copy.textContent = 'Email copied';
+      copy.classList.add('copied');
     } catch {
-      copy.textContent = 'Copy failed';
+      message = 'Copy failed. Select the address to copy it.';
     }
-    setTimeout(() => (copy.textContent = 'Copy email'), 2000);
+    if (copyStatus) copyStatus.textContent = message;
+    clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      copy.classList.remove('copied');
+      if (copyStatus) copyStatus.textContent = '';
+    }, 2000);
   });
 
   const form = document.querySelector<HTMLFormElement>('#contact-form');
@@ -197,11 +248,22 @@ const formReady = import.meta.env.PUBLIC_CONTACT_FORM === 'on';
     }
 
     button.disabled = false;
-    button.textContent = 'Send message';
+    button.textContent = sent ? 'Message sent' : 'Send message';
+    button.dataset.state = sent ? 'sent' : '';
     status.dataset.state = sent ? 'sent' : 'failed';
     status.textContent = sent
       ? 'Message sent. I’ll reply by email.'
       : 'Your message didn’t send. Your text is still here, so try again or email me directly.';
-    if (sent) form.reset();
+    if (!sent) return;
+    form.reset();
+    // The next message starts with a fresh button.
+    form.addEventListener(
+      'input',
+      () => {
+        button.textContent = 'Send message';
+        button.dataset.state = '';
+      },
+      { once: true }
+    );
   });
 </script>

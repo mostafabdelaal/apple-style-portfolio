@@ -1,108 +1,104 @@
 ---
 /**
- * The line of light: starts under the name, turns down the left edge and
- * follows the scroll. Place it first inside a positioned container; it marks
- * every [data-stop] in that container.
+ * The line of light: a change moving through a delivery pipeline. It starts
+ * under the title, turns down the left edge and follows the scroll, lighting
+ * each stage (LightStop.astro) as it arrives. Place it first inside `.flow`.
+ *
+ * Only transforms and opacity follow the scroll, so it runs off the main thread.
  */
 ---
 
 <div class="line" aria-hidden="true">
-  <div class="track"></div>
-  <div class="lit"><div class="stroke"></div></div>
+  <div class="flare"></div>
+  <div class="turn"></div>
+  <div class="turn lit"></div>
+  <div class="rail">
+    <div class="shutter"><div class="ink"></div></div>
+  </div>
   <div class="tip"><span></span></div>
+  <div class="head"></div>
 </div>
 
 <style>
-  @property --cut {
-    syntax: '<length-percentage>';
-    inherits: true;
-    initial-value: 0%;
-  }
-
-  @property --open {
-    syntax: '<percentage>';
-    inherits: true;
-    initial-value: 0%;
-  }
-
-  .line,
-  .track,
-  .lit,
-  .stroke,
-  .tip {
+  .line {
+    /* How far the light has already travelled before any scrolling. */
+    --start: 104px;
+    --radius: 28px;
     position: absolute;
     inset: 0;
+    container-type: inline-size;
     pointer-events: none;
   }
 
-  .line {
-    right: auto;
-    width: min(100%, 760px);
-  }
-
-  .track {
+  .turn {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--radius);
     border: solid var(--border);
     border-width: 2px 0 0 2px;
-    border-top-left-radius: 28px;
-    mask: linear-gradient(90deg, #000 60%, transparent);
+    border-top-left-radius: var(--radius);
+    mask: linear-gradient(90deg, #000 45%, transparent);
   }
 
-  .stroke {
-    padding: 2px 0 0 2px;
-    border-top-left-radius: 28px;
-    background: linear-gradient(180deg, var(--accent), var(--accent-2));
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
+  .turn.lit {
+    border-color: var(--accent);
   }
 
-  .lit {
-    left: -12px;
-    padding-left: 12px;
-    clip-path: inset(-12px 0 var(--cut) var(--open));
-    filter: drop-shadow(0 0 7px var(--glow));
-  }
-
-  .stroke {
-    left: 12px;
-  }
-
+  .rail,
   .tip {
+    position: absolute;
+    inset: var(--radius) auto 0 0;
+    width: 2px;
+  }
+
+  .rail {
+    overflow: clip;
+    background: var(--border);
+  }
+
+  .shutter,
+  .ink {
+    height: 100%;
+  }
+
+  .shutter {
+    overflow: clip;
+  }
+
+  .ink {
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  }
+
+  .tip,
+  .head,
+  .flare {
     display: none;
   }
 
-  .line :global(.stop) {
-    position: absolute;
-    left: -5px;
-    width: 12px;
-    height: 12px;
-    margin-top: -6px;
+  .tip span,
+  .head {
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    border: 2px solid var(--hairline);
-    background: var(--bg-base);
+    background: var(--text);
+    box-shadow:
+      0 0 0 4px var(--glow),
+      0 0 26px 8px var(--glow);
   }
 
-  .lit :global(.stop) {
-    left: 7px;
-    border-color: transparent;
-    background: var(--accent-2);
+  .tip span {
+    position: absolute;
+    bottom: -5px;
+    left: -4px;
   }
 
-  @keyframes open {
+  @keyframes unroll {
     from {
-      --open: 100%;
+      clip-path: inset(0 0 0 100%);
     }
-  }
 
-  @keyframes draw {
-    from {
-      --cut: calc(100% - 130px);
-    }
-  }
-
-  @keyframes travel {
-    from {
-      transform: translateY(calc(-100% + 130px));
+    to {
+      clip-path: inset(0);
     }
   }
 
@@ -112,78 +108,168 @@
     }
   }
 
-  .lit {
-    animation: open 0.9s 0.3s cubic-bezier(0.5, 0, 0.15, 1) both;
+  /* Rides the line from its far end, round the corner, to where the scroll takes over. */
+  @keyframes ride {
+    0% {
+      opacity: 0;
+      transform: translate(100cqw, -4px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.7, 1);
+    }
+
+    20% {
+      opacity: 1;
+    }
+
+    72% {
+      transform: translate(28px, -4px);
+      animation-timing-function: linear;
+    }
+
+    80% {
+      transform: translate(4px, 6px);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    99% {
+      opacity: 1;
+      transform: translate(-4px, calc(var(--radius) + var(--start) - 5px));
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(-4px, calc(var(--radius) + var(--start) - 5px));
+    }
   }
 
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .lit {
-        animation:
-          open 0.9s 0.3s cubic-bezier(0.5, 0, 0.15, 1) both,
-          draw 1s linear both;
-      }
+  @keyframes sweep {
+    0% {
+      opacity: 0;
+      transform: translateX(calc(100cqw - 100%));
+    }
 
+    45% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes shutter {
+    from {
+      transform: translateY(calc(-100% + var(--start)));
+    }
+  }
+
+  /* Cancels the shutter, so the colours stay put while it opens. */
+  @keyframes ink {
+    from {
+      transform: translateY(calc(100% - var(--start)));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .turn.lit {
+      animation: unroll 0.6s 0.25s cubic-bezier(0.45, 0, 0.7, 1) both;
+    }
+
+    .rail {
+      animation: appear 0.3s 0.8s both;
+    }
+
+    .head {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      animation: ride 0.85s 0.25s linear;
+    }
+
+    .flare {
+      display: block;
+      position: absolute;
+      top: -190px;
+      left: 0;
+      z-index: -1;
+      width: min(620px, 100%);
+      height: 260px;
+      opacity: 0;
+      background: radial-gradient(closest-side, var(--glow), transparent);
+      animation: sweep 0.75s 0.2s cubic-bezier(0.45, 0, 0.7, 1);
+    }
+
+    /* A page reached through a transition skips the opening. */
+    :global(.arrived) :is(.turn, .rail, .head, .flare, .tip span) {
+      animation: none;
+    }
+
+    @supports (animation-timeline: scroll()) {
       .tip {
         display: block;
-        animation: travel 1s linear both;
+        animation: shutter 1ms linear both;
+      }
+
+      .shutter {
+        animation: shutter 1ms linear both;
+      }
+
+      .ink {
+        animation: ink 1ms linear both;
       }
 
       /* Separate rules on purpose: the CSS minifier folds a timeline into the
          animation shorthand beside it, which browsers reject. */
-      .line > .lit {
-        animation-timeline: auto, scroll(root);
-      }
-
-      .line > .tip {
+      .line :is(.tip, .shutter, .ink) {
         animation-timeline: scroll(root);
       }
 
       .tip span {
-        position: absolute;
-        bottom: -5px;
-        left: -4px;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--text);
-        box-shadow:
-          0 0 0 4px var(--glow),
-          0 0 26px 8px var(--glow);
-        animation: appear 0.4s 1s both;
+        animation: appear 0.15s 1.02s both;
       }
     }
   }
 </style>
 
-<script>
-  // Put a marker on the line level with each section heading.
-  document.querySelectorAll<HTMLElement>('.line').forEach((line) => {
-    const flow = line.parentElement;
-    const lit = line.querySelector('.lit');
-    if (!flow || !lit) return;
+<style is:global>
+  .flow {
+    --gutter: clamp(24px, 5.5vw, 72px);
+    position: relative;
+    padding-left: var(--gutter);
+  }
 
-    const stops = Array.from(flow.querySelectorAll<HTMLElement>('[data-stop]'), (target) => ({
-      target,
-      // One hollow marker under the light, one filled marker inside it.
-      marks: [line, lit].map((layer) => {
-        const mark = document.createElement('i');
-        mark.className = 'stop';
-        layer.insertBefore(mark, layer === line ? lit : null);
-        return mark;
-      }),
-    }));
+  [data-stop] {
+    position: relative;
+  }
+</style>
+
+<script>
+  // Tell each stage the scroll position at which the light reaches it.
+  const START = 132; // --radius + --start
+
+  document.querySelectorAll<HTMLElement>('.flow').forEach((flow) => {
+    const stops = [...flow.querySelectorAll<HTMLElement>('[data-stop]')];
 
     const place = () => {
-      const top = flow.getBoundingClientRect().top;
-      const offsets = stops.map(({ target }) => {
-        const box = target.getBoundingClientRect();
-        return box.top - top + box.height / 2;
+      const box = flow.getBoundingClientRect();
+      const range = document.documentElement.scrollHeight - innerHeight;
+      const arrivals = stops.map((stop) => {
+        const node = stop.querySelector(':scope > .node')?.getBoundingClientRect();
+        // Stages without a visible marker follow the one they branch from.
+        if (!node?.width) return null;
+        const y = node.top + node.height / 2 - box.top;
+        return Math.min(((y - START) / (box.height - START)) * range, range - 130);
       });
-      stops.forEach(({ marks }, i) => marks.forEach((mark) => (mark.style.top = `${offsets[i]}px`)));
+      stops.forEach((stop, i) => {
+        const at = arrivals[i];
+        if (at === null) stop.style.removeProperty('--at');
+        else stop.style.setProperty('--at', `${Math.round(at)}px`);
+      });
     };
 
     new ResizeObserver(place).observe(flow);
-    place();
+    addEventListener('resize', place);
   });
 </script>

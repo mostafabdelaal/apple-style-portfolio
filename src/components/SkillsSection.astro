@@ -2,18 +2,23 @@
 import { experiences } from '../data/experience';
 import { projects } from '../data/project';
 import { skillGroups } from '../data/skills';
+import LightStop from './LightStop.astro';
 
-/** Where each skill appears, so choosing one can answer "used in what?". */
-const places = (skill: string) => [
-  ...projects
-    .filter((project) => project.tags.includes(skill))
-    .map((project) => ({ label: project.title.split(':')[0], href: `#${project.slug}` })),
-  ...experiences.filter((job) => job.technologies.includes(skill)).map((job) => ({ label: job.company, href: '#experience' })),
+/** Projects and jobs that use skills; choosing a skill lights the ones that used it. */
+const places = [
+  ...projects.map((project) => ({
+    id: project.slug,
+    label: project.title.split(':')[0],
+    href: `/projects/${project.slug}`,
+    skills: project.tags,
+  })),
+  ...experiences.map((job) => ({ id: 'experience', label: job.company, href: '#experience', skills: job.technologies })),
 ];
+const usedIn = (skill: string) => places.filter((place) => place.skills.includes(skill)).map((place) => place.id);
 ---
 
 <section id="skills" aria-labelledby="skills-title">
-  <h2 id="skills-title" class="section-title" data-stop>Skills</h2>
+  <h2 id="skills-title" class="section-title" data-stop><LightStop />Skills</h2>
   <div class="glass glass-panel">
     <div class="groups">
       {
@@ -22,7 +27,7 @@ const places = (skill: string) => [
             <h3>{group.name}</h3>
             {group.used.length > 0 && <div class="used">
               {group.used.map((skill) => (
-                <button type="button" class="skill" aria-pressed="false" data-places={JSON.stringify(places(skill))}>
+                <button type="button" class="skill" aria-pressed="false" data-places={usedIn(skill).join(' ')}>
                   {skill}
                 </button>
               ))}
@@ -32,7 +37,13 @@ const places = (skill: string) => [
         ))
       }
     </div>
-    <p id="skill-answer" class="answer" aria-live="polite">Choose a skill to see where I used it.</p>
+    <div class="places">
+      <p>Choose a skill to see where I used it.</p>
+      <ul>
+        {places.map((place) => <li><a href={place.href} data-place={place.id}>{place.label}</a></li>)}
+      </ul>
+      <p id="skill-answer" class="sr-only" role="status"></p>
+    </div>
   </div>
 </section>
 
@@ -87,46 +98,90 @@ const places = (skill: string) => [
     color: var(--text-muted);
   }
 
-  .answer {
-    min-height: 1.6em;
-    margin: 28px 0 0;
+  .places {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: 32px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+
+  .places p {
+    margin: 0;
     color: var(--text-body);
   }
 
-  :global(html:not(.js)) .answer {
-    display: none;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .answer :global(a) {
-    color: var(--accent);
-    text-underline-offset: 3px;
-    text-decoration: underline;
+  /* Each place is a stage on the line: hollow until a skill lights it. */
+  li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    color: var(--text-body);
+    text-decoration: none;
+  }
+
+  li a::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--hairline);
+    border-radius: 50%;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  li a:hover,
+  li a.lit {
+    color: var(--text);
+  }
+
+  li a.lit::before {
+    border-color: var(--accent-2);
+    background: var(--accent-2);
+    box-shadow: 0 0 0 4px var(--glow);
+  }
+
+  :global(html:not(.js)) .places p {
+    display: none;
   }
 </style>
 
 <script>
   const answer = document.getElementById('skill-answer');
-  const prompt = answer?.textContent ?? '';
   const buttons = document.querySelectorAll<HTMLButtonElement>('.skill');
+  const places = document.querySelectorAll<HTMLElement>('[data-place]');
+  const cards = document.querySelectorAll<HTMLElement>('article[data-project]');
 
   buttons.forEach((button) =>
     button.addEventListener('click', () => {
       const chosen = button.getAttribute('aria-pressed') !== 'true';
       buttons.forEach((other) => other.setAttribute('aria-pressed', String(chosen && other === button)));
-      if (!answer) return;
-      answer.replaceChildren();
-      if (!chosen) return answer.append(prompt);
 
-      const places: { label: string; href: string }[] = JSON.parse(button.dataset.places ?? '[]');
-      answer.append(`I used ${button.textContent?.trim()} in `);
-      places.forEach((place, i) => {
-        if (i > 0) answer.append(i === places.length - 1 ? ' and ' : ', ');
-        const link = document.createElement('a');
-        link.href = place.href;
-        link.textContent = place.label;
-        answer.append(link);
+      const used = new Set(chosen ? button.dataset.places?.split(' ') : []);
+      const names: string[] = [];
+      places.forEach((place) => {
+        const lit = used.has(place.dataset.place ?? '');
+        place.classList.toggle('lit', lit);
+        if (lit) names.push(place.textContent ?? '');
       });
-      answer.append('.');
+      cards.forEach((card) => card.classList.toggle('lit', used.has(card.dataset.project ?? '')));
+      if (answer) {
+        answer.textContent = chosen ? `I used ${button.textContent?.trim()} in ${new Intl.ListFormat('en').format(names)}.` : '';
+      }
     })
   );
 </script>
