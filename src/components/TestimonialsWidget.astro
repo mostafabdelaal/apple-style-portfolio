@@ -1,52 +1,35 @@
 ---
-interface Testimonial {
-  content: string;
-  author: string;
-  role: string;
-  company: string;
-  avatar: string;
-}
-
-const testimonials: Testimonial[] = [
-  {
-    content: "John is an exceptional developer who consistently delivers high-quality work. His attention to detail and problem-solving skills are outstanding.",
-    author: "Sarah Johnson",
-    role: "CTO",
-    company: "TechCorp",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&auto=format&fit=crop&q=80"
-  },
-  {
-    content: "Working with John was a pleasure. He not only delivered the project on time but also provided valuable insights that improved our overall architecture.",
-    author: "Michael Chen",
-    role: "Engineering Manager",
-    company: "InnovateLabs",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&auto=format&fit=crop&q=80"
-  }
-];
+import { testimonials } from '../data/testimonials';
 ---
 
-<div class="bg-white/80 backdrop-blur-lg rounded-3xl p-6 shadow-xl">
-  <h3 class="text-2xl font-semibold text-blue-900 mb-6">What People Say</h3>
-  <div class="grid md:grid-cols-2 gap-6">
-    {testimonials.map((testimonial) => (
-      <div class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl">
-        <div class="flex gap-4 items-start">
-          <img 
-            src={testimonial.avatar} 
-            alt={testimonial.author}
-            class="w-12 h-12 rounded-full object-cover"
-          />
-          <div class="flex-1">
-            <p class="text-blue-600/90 mb-4">{testimonial.content}</p>
+<div class="glass glass-panel">
+  <h3 class="panel-title mb-5">What People Say</h3>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    {
+      testimonials.map((testimonial) => (
+        <div class="inset relative rounded-[22px] p-6 hover:-translate-y-[3px] hover:border-[rgba(122,162,255,0.2)]">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="var(--accent)" class="mb-2.5 opacity-[0.35]" aria-hidden="true">
+            <path d="M9.983 3v7.391c0 5.704-3.731 9.57-8.983 10.609l-.995-2.151c2.432-.917 3.995-3.638 3.995-5.849h-4v-10h9.983zm14.017 0v7.391c0 5.704-3.748 9.571-9 10.609l-.996-2.151c2.433-.917 3.996-3.638 3.996-5.849h-3.983v-10h9.983z" />
+          </svg>
+          <p class="m-0 mb-[18px] text-[0.95rem] leading-[1.6] text-content-body">{testimonial.content}</p>
+          <div class="flex items-center gap-3">
+            <img
+              src={testimonial.avatar}
+              alt={testimonial.author}
+              width="46"
+              height="46"
+              loading="lazy"
+              class="h-[46px] w-[46px] rounded-full border border-hair object-cover"
+            />
             <div>
-              <p class="font-medium text-blue-900">{testimonial.author}</p>
-              <p class="text-sm text-blue-600">
+              <p class="m-0 mb-0.5 text-[0.95rem] font-semibold text-content">{testimonial.author}</p>
+              <p class="m-0 font-mono text-[0.75rem] text-content-muted">
                 {testimonial.role} at {testimonial.company}
               </p>
             </div>
           </div>
         </div>
-      </div>
-    ))}
+      ))
+    }
   </div>
 </div>

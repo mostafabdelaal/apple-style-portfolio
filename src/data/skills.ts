@@ -1,0 +1,41 @@
+import type { Skill } from '../types/portfolio';
+
+const colors = {
+  languages: '#f5c76b',
+  frontend: '#6fe0e8',
+  backend: '#8fb0ff',
+  cloud: '#8fe3b0',
+  data: '#c3a8ff',
+  ai: '#ff9db1',
+  tools: '#f2cf8a',
+};
+
+export const skills: Skill[] = [
+  { abbr: 'Py', name: 'Python', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'JS', name: 'JavaScript', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'C', name: 'C', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'C++', name: 'C++', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'Ja', name: 'Java', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'PH', name: 'PHP', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'R', name: 'R', category: 'Programming & Scripting', tint: colors.languages },
+  { abbr: 'HT', name: 'HTML', category: 'Frontend & Mobile', tint: colors.frontend },
+  { abbr: 'CS', name: 'CSS', category: 'Frontend & Mobile', tint: colors.frontend },
+  { abbr: 'Fl', name: 'Flutter', category: 'Frontend & Mobile', tint: colors.frontend },
+  { abbr: 'No', name: 'Node.js', category: 'Backend & APIs', tint: colors.backend },
+  { abbr: 'Ex', name: 'Express.js', category: 'Backend & APIs', tint: colors.backend },
+  { abbr: 'Fa', name: 'FastAPI', category: 'Backend & APIs', tint: colors.backend },
+  { abbr: 'API', name: 'REST APIs', category: 'Backend & APIs', tint: colors.backend },
+  { abbr: 'Az', name: 'Azure DevOps', category: 'Cloud & DevOps', tint: colors.cloud },
+  { abbr: 'CI', name: 'CI/CD Concepts', category: 'Cloud & DevOps', tint: colors.cloud },
+  { abbr: 'Az', name: 'Microsoft Azure', category: 'Cloud & DevOps', tint: colors.cloud },
+  { abbr: 'AWS', name: 'AWS Cloud', category: 'Cloud & DevOps', tint: colors.cloud },
+  { abbr: 'My', name: 'MySQL', category: 'Databases', tint: colors.data },
+  { abbr: 'SQL', name: 'SQL', category: 'Databases', tint: colors.data },
+  { abbr: 'Mo', name: 'MongoDB', category: 'Databases', tint: colors.data },
+  { abbr: 'TF', name: 'TensorFlow', category: 'AI & Machine Learning', tint: colors.ai },
+  { abbr: 'Ke', name: 'Keras', category: 'AI & Machine Learning', tint: colors.ai },
+  { abbr: 'NP', name: 'NumPy', category: 'AI & Machine Learning', tint: colors.ai },
+  { abbr: 'Gi', name: 'Git', category: 'Tools', tint: colors.tools },
+  { abbr: 'GH', name: 'GitHub', category: 'Tools', tint: colors.tools },
+  { abbr: 'pM', name: 'phpMyAdmin', category: 'Tools', tint: colors.tools },
+];

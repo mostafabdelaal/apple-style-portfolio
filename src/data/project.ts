@@ -1,25 +1,40 @@
-import type { Project } from "../types/project";
+import type { Project } from '../types/project';
 
 export const projects: Project[] = [
   {
-      id: 1,
-      title: "AI Chat Application",
-      description: "Real-time chat application with AI-powered responses. Utilizes OpenAI's GPT for intelligent conversations and features a modern, intuitive interface.",
-      image: "https://images.unsplash.com/photo-1587560699334-cc4ff634909a?w=800&h=400&fit=crop",
-      tags: ["React", "Node.js", "OpenAI", "WebSocket"],
-      demoUrl: "https://chat.example.com",
-      githubUrl: "https://github.com/example/ai-chat",
-      featured: true
-    },
-    {
-      id: 2,
-      title: "Portfolio Website",
-      description: "A personal portfolio website built with Astro and React. Features a modern design, dark mode support, and optimized performance.",
-      image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=800&h=400&fit=crop",
-      tags: ["Astro", "React", "TailwindCSS"],
-      demoUrl: "https://portfolio.example.com",
-      githubUrl: "https://github.com/example/portfolio",
-      featured: false
-    }
+    id: 1,
+    title: 'SERVIO: AI-Powered Home Maintenance & Finishing Platform',
+    description:
+      'Graduation project for a web and mobile platform connecting homeowners with verified technicians for maintenance, finishing, renovation, and repair services. Includes AI-assisted service matching, room analysis, cost estimation, and image-to-image finishing visualization.',
+    tags: ['Flutter', 'Node.js', 'Express.js', 'Python', 'FastAPI', 'MongoDB'],
+    context: 'Graduation Project',
+    period: 'Jan 2026 - Jun 2026',
+  },
+  {
+    id: 2,
+    title: 'ASL Sign Language Detection',
+    description:
+      'Built a CNN model to classify American Sign Language alphabet gestures from images. Evaluated performance with precision, recall, F1 score, and a confusion matrix; the resume reports 94% validation accuracy.',
+    tags: ['Python', 'TensorFlow', 'Keras', 'NumPy'],
+    context: 'Machine Learning Project',
+    period: 'Sep 2024 - Dec 2024',
+  },
+  {
+    id: 3,
+    title: 'Fingerprint Attendance System',
+    description:
+      'Worked in a team of three to design a fingerprint-based attendance system. Led the user interface development and contributed to integrating the fingerprint-reading hardware. The resume estimates a 70% reduction in attendance marking time.',
+    tags: ['Python', 'C'],
+    context: 'Software Engineering Project',
+    period: 'Apr 2024 - May 2024',
+  },
+  {
+    id: 4,
+    title: 'Gym Website',
+    description:
+      'Created a responsive website to help users find a suitable gym package, connected to a MySQL database.',
+    tags: ['HTML', 'CSS', 'PHP', 'JavaScript', 'MySQL', 'phpMyAdmin'],
+    context: 'Web Programming Project',
+    period: 'Mar 2024 - May 2024',
+  },
 ];
-

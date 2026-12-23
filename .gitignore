@@ -7,6 +7,9 @@ dist/
 # dependencies
 node_modules/
 
+# Vercel project linkage
+.vercel/
+
 # logs
 npm-debug.log*
 yarn-debug.log*
@@ -14,11 +17,14 @@ yarn-error.log*
 pnpm-debug.log*
 
 # environment variables
-.env
-.env.production
+.env*
+!.env.example
 
 # macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+
+# design source material, not part of the build
+Claude Design/

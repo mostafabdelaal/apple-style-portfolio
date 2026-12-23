@@ -1,0 +1,312 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens. Every surface/text/border colour resolves through these so the
+ * light/dark toggle only has to swap one block of variables on <html>.
+ */
+:root {
+  --accent: #5b8cff;
+  --accent-2: #a97bff;
+  --accent-link: #7aa2ff;
+  --accent-link-2: #b79bff;
+  --glow: rgba(91, 140, 255, 0.45);
+
+  --bg-base: #07080b;
+  --bg-grad: radial-gradient(1200px 800px at 70% -10%, #12162a 0%, #07080b 55%);
+  --surface: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  --surface-2: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-2: rgba(255, 255, 255, 0.06);
+  --text: #f4f6fb;
+  --text-body: #9aa1b3;
+  --text-muted: #7c8394;
+  --shadow-col: rgba(0, 0, 0, 0.6);
+  --text-grad: linear-gradient(180deg, #ffffff 0%, #b8c1d6 100%);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --sheen: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme='light'] {
+  --bg-base: #e9edf4;
+  --bg-grad: radial-gradient(1200px 800px at 70% -10%, #ffffff 0%, #e3e8f1 55%);
+  --surface: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.62));
+  --surface-2: rgba(255, 255, 255, 0.72);
+  --border: rgba(15, 23, 42, 0.1);
+  --border-2: rgba(15, 23, 42, 0.08);
+  --text: #101627;
+  --text-body: #4a5368;
+  --text-muted: #727a8c;
+  --shadow-col: rgba(40, 60, 120, 0.16);
+  --text-grad: linear-gradient(180deg, #0b1120 0%, #3a4560 100%);
+  --hairline: rgba(15, 23, 42, 0.12);
+  --sheen: rgba(255, 255, 255, 0.6);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: var(--bg-base);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  a {
+    color: var(--accent-link);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  a:hover {
+    color: var(--accent-link-2);
+  }
+
+  ::selection {
+    background: rgba(122, 162, 255, 0.28);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-base);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border: 2px solid var(--bg-base);
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--hairline);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+  }
+}
+
+@layer components {
+  /* Frosted panel — the primary building block of the whole page. */
+  .glass {
+    background: var(--surface);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 24px 60px -22px var(--shadow-col),
+      inset 0 1px 0 var(--sheen);
+  }
+
+  .glass-panel {
+    border-radius: 28px;
+    padding: 28px;
+  }
+
+  .glass-tile {
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow:
+      0 18px 44px -20px var(--shadow-col),
+      inset 0 1px 0 var(--sheen);
+    transition:
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.45s;
+  }
+
+  .glass-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--hairline);
+  }
+
+  /* Inset row inside a panel (skills, projects, posts). */
+  .inset {
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    transition:
+      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.4s,
+      border-color 0.4s;
+  }
+
+  .inset-hover:hover {
+    transform: translateY(-2px);
+    background: var(--border-2);
+    border-color: rgba(122, 162, 255, 0.25);
+  }
+
+  .lift:hover {
+    transform: translateY(-4px);
+    border-color: rgba(122, 162, 255, 0.24);
+    box-shadow:
+      0 34px 80px -24px rgba(30, 60, 160, 0.5),
+      inset 0 1px 0 var(--sheen);
+  }
+
+  .lift {
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.5s,
+      box-shadow 0.5s;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .text-gradient {
+    background: var(--text-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    font-size: 0.98rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 12px 32px -8px var(--glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s;
+  }
+
+  .btn-primary:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow:
+      0 18px 44px -8px var(--glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-ghost {
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: inset 0 1px 0 var(--sheen);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.35s,
+      border-color 0.35s;
+  }
+
+  .btn-ghost:hover {
+    color: var(--text);
+    transform: translateY(-2px);
+    background: var(--border-2);
+    border-color: rgba(122, 162, 255, 0.24);
+  }
+
+  /* Monospace capsule used for tags, periods, and metadata. */
+  .pill {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-family: theme('fontFamily.mono');
+    font-size: 0.72rem;
+    color: #a9c0ff;
+    background: rgba(91, 140, 255, 0.12);
+    border: 1px solid rgba(91, 140, 255, 0.2);
+    white-space: nowrap;
+  }
+
+  .pill-neutral {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: theme('fontFamily.mono');
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+
+  .label-mono {
+    font-family: theme('fontFamily.mono');
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .field {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  /* Scroll-reveal: JS flips these to visible via .is-visible. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
