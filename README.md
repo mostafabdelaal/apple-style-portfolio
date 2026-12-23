@@ -13,7 +13,7 @@ A personal portfolio built with Astro and Tailwind CSS.
 
 ## Local Development
 
-Astro 5.18 supports Node.js 18.20.8, 20.3.0 through 20.x, or 22 and newer. Node.js 22 or newer is recommended.
+Use Node.js 22.12 or newer.
 
 ```bash
 git clone https://github.com/mostafabdelaal/apple-style-portfolio.git
@@ -41,8 +41,21 @@ Astro writes the static site to `dist/`.
 3. Keep the detected Astro framework settings. The build command is `npm run build`, and the output directory is `dist`.
 4. Deploy. Vercel creates a production URL and automatically builds future pushes to the production branch. Other branches and pull requests receive preview deployments.
 
-No environment variables or server adapter are required.
+No server adapter is required. Environment variables are needed only for the [contact form](#contact-form).
 
 ## Custom Domain
 
 Add a domain in the Vercel project's **Settings > Domains**, then configure the DNS records shown there at your domain provider.
+
+## Contact form
+
+The form is hidden until it can deliver messages. To turn it on, create a [Resend](https://resend.com) account and set these environment variables in Vercel, then redeploy:
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | API key from Resend |
+| `CONTACT_TO` | Address that receives the messages |
+| `CONTACT_FROM` | Sender on a domain verified in Resend |
+| `PUBLIC_CONTACT_FORM` | `on` |
+
+Messages are handled by `api/contact.ts`, which runs as a Vercel Function. `npm run dev` does not run it.

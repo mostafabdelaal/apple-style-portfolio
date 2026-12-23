@@ -1,40 +1,35 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import InfoWidgets from '../components/InfoWidgets.astro';
-import SkillsWidget from '../components/SkillsWidget.astro';
-import ProjectsWidget from '../components/ProjectsWidget.astro';
-import ExperienceWidget from '../components/ExperienceWidget.astro';
 import ContactSection from '../components/ContactSection.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import Hero from '../components/Hero.astro';
+import HeroIntro from '../components/HeroIntro.astro';
+import LightLine from '../components/LightLine.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+import SkillsSection from '../components/SkillsSection.astro';
+import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Mostafa Abdelaal | Software Engineering Graduate">
-  <main>
+<Layout title="Mostafa Abdelaal, Software Engineer in Cairo">
+  <main id="main" class="wrap">
     <Hero />
-
-    <section class="px-4 pb-24 pt-14 sm:px-6">
-      <div class="mx-auto max-w-[1152px]">
-        <div class="reveal mb-6">
-          <InfoWidgets />
-        </div>
-
-        <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="reveal">
-            <SkillsWidget />
-          </div>
-          <div class="reveal [transition-delay:0.1s]">
-            <ProjectsWidget />
-          </div>
-        </div>
-
-        <div class="reveal mb-6">
-          <ExperienceWidget />
-        </div>
-
-        <div class="reveal">
-          <ContactSection />
-        </div>
-      </div>
-    </section>
+    <div class="flow">
+      <LightLine />
+      <HeroIntro />
+      <ProjectsSection />
+      <ExperienceSection />
+      <SkillsSection />
+      <ContactSection />
+    </div>
   </main>
 </Layout>
+
+<style>
+  .flow {
+    position: relative;
+    padding-left: clamp(24px, 5.5vw, 72px);
+  }
+
+  .flow > :global(section ~ section) {
+    margin-top: clamp(80px, 12vw, 150px);
+  }
+</style>

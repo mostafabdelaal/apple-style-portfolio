@@ -1,0 +1,77 @@
+---
+import { contact, profile, socialLinks } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
+
+const timeFormat: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit', timeZone: profile.timeZone };
+---
+
+<footer class="wrap">
+  <div class="row">
+    <p>
+      {profile.location}<span id="local-time" data-zone={profile.timeZone}></span>
+    </p>
+    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+    <div class="social">
+      {
+        socialLinks.map((link) => (
+          <a href={link.url} target="_blank" rel="noopener noreferrer">
+            <SocialIcon icon={link.icon} class="h-5 w-5" />
+            {link.name}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</footer>
+
+<script is:inline define:vars={{ timeFormat }}>
+  const clock = document.getElementById('local-time');
+  if (clock) {
+    const tick = () => {
+      clock.textContent = `, ${new Date().toLocaleTimeString('en-US', timeFormat)} local time`;
+    };
+    tick();
+    setInterval(tick, 20000);
+  }
+</script>
+
+<style>
+  footer {
+    padding-block: 72px 40px;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-body);
+  }
+
+  p {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  .social {
+    display: flex;
+    gap: 24px;
+  }
+</style>

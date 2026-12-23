@@ -1,0 +1,74 @@
+---
+import { education, experiences } from '../data/experience';
+---
+
+<section id="experience" aria-labelledby="experience-title">
+  <h2 id="experience-title" class="section-title" data-stop>Experience and education</h2>
+  {
+    experiences.map((job) => (
+      <div class="entry">
+        <p class="meta">{job.period}</p>
+        <div>
+          <h3 class="item-title">{job.title}</h3>
+          <p class="place">{job.company}</p>
+          <ul>
+            {job.description.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))
+  }
+  {
+    education.map((item) => (
+      <div class="entry">
+        <p class="meta">{item.period}</p>
+        <div>
+          <h3 class="item-title">{item.degree}</h3>
+          <p class="place">{item.school}</p>
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .section-title {
+    margin-bottom: clamp(24px, 4vw, 44px);
+  }
+
+  .entry {
+    display: grid;
+    gap: 6px 32px;
+  }
+
+  .entry + .entry {
+    margin-top: 40px;
+  }
+
+  .meta {
+    padding-top: 3px;
+  }
+
+  .place {
+    margin: 4px 0 0;
+    color: var(--text);
+  }
+
+  ul {
+    display: grid;
+    gap: 8px;
+    max-width: 68ch;
+    margin: 16px 0 0;
+    padding-left: 1.1em;
+    list-style: disc;
+    color: var(--text-body);
+  }
+
+  @media (min-width: 720px) {
+    .entry {
+      grid-template-columns: 200px 1fr;
+    }
+  }
+</style>

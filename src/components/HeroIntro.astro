@@ -1,0 +1,71 @@
+---
+import { profile } from '../data/site';
+---
+
+<div class="intro">
+  <p class="role">{profile.role}</p>
+  <p class="tagline">{profile.tagline}</p>
+  <div class="actions">
+    <a href="#projects" class="btn btn-primary">See my projects</a>
+    <a href="#contact" class="btn btn-ghost">Contact me</a>
+  </div>
+</div>
+
+<style>
+  .intro {
+    padding-block: clamp(24px, 4.5svh, 44px) clamp(56px, 9svh, 96px);
+  }
+
+  .intro > * {
+    animation: settle 0.6s 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .intro > :nth-child(2) {
+    animation-delay: 0.62s;
+  }
+
+  .intro > :nth-child(3) {
+    animation-delay: 0.69s;
+  }
+
+  .role {
+    max-width: 22ch;
+    margin: 0 0 16px;
+    font-size: clamp(1.45rem, 3.2vw, 2.3rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .tagline {
+    max-width: 56ch;
+    margin: 0 0 28px;
+    font-size: clamp(1.02rem, 1.6vw, 1.15rem);
+    color: var(--text-body);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (min-width: 900px) {
+    .intro {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      column-gap: 48px;
+    }
+
+    .actions {
+      grid-column: 2;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+</style>

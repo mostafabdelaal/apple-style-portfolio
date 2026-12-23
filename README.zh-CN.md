@@ -13,7 +13,7 @@
 
 ## 本地开发
 
-Astro 5.18 支持 Node.js 18.20.8、20.3.0 至 20.x，或 22 及更高版本。建议使用 Node.js 22 或更高版本。
+使用 Node.js 22.12 或更高版本。
 
 ```bash
 git clone https://github.com/mostafabdelaal/apple-style-portfolio.git

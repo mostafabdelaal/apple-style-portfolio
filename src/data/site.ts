@@ -2,8 +2,9 @@ import type { SocialLink } from '../types/portfolio';
 
 export const profile = {
   name: 'Mostafa Abdelaal',
-  role: 'Software Engineering Graduate',
-  tagline: 'Experienced in cloud platforms, automation, and AI-powered application development.',
+  role: 'Software engineer for backend, cloud and AI applications',
+  tagline:
+    'I’m a software engineering graduate in Cairo. I build AI-assisted web and mobile apps, and I configured CI/CD workflows at the National Bank of Egypt.',
   location: 'Cairo, Egypt',
   timezone: 'Cairo',
   timeZone: 'Africa/Cairo',
