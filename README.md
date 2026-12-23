@@ -59,3 +59,9 @@ The form is hidden until it can deliver messages. To turn it on, create a [Resen
 | `PUBLIC_CONTACT_FORM` | `on` |
 
 Messages are handled by `api/contact.ts`, which runs as a Vercel Function. `npm run dev` does not run it.
+
+## Good to know
+
+- **Projects** live in `src/data/project.ts`. Each one gets a card and a page at `/projects/<slug>`.
+- **Sharing images** in `public/og/` are finished pictures (1200 by 630), one per project plus `home.png`. A new or renamed project needs a new picture named after its slug.
+- **Security** has two halves: Astro writes a content policy into each page (`astro.config.mjs`), and `vercel.json` sets the response headers. A script, font or embed from another site stays blocked until it is added to the policy. This also blocks the Vercel toolbar on preview deployments.
