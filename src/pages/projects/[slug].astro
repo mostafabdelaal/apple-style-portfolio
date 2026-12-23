@@ -3,6 +3,7 @@ import LightLine from '../../components/LightLine.astro';
 import LightStop from '../../components/LightStop.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
 import { projects } from '../../data/project';
+import { projectSchema } from '../../data/schema';
 import Layout from '../../layouts/Layout.astro';
 import type { Project } from '../../types/project';
 
@@ -26,6 +27,8 @@ const name = project.title.split(':')[0];
 <Layout
   title={`${name}, a project by Mostafa Abdelaal`}
   description={project.summary}
+  image={{ name: project.slug, alt: `${project.title}, a project by Mostafa Abdelaal` }}
+  schema={projectSchema(project)}
 >
   <main id="main" class="wrap">
     <div data-project={project.slug}>
@@ -119,7 +122,7 @@ const name = project.title.split(':')[0];
   }
 
   h1 {
-    max-width: 18ch;
+    max-width: 12.3em;
     margin: 0;
     font-size: clamp(2.3rem, 6.2vw, 4.8rem);
     font-weight: 650;
@@ -178,7 +181,7 @@ const name = project.title.split(':')[0];
   }
 
   section p {
-    max-width: 62ch;
+    max-width: 41.1em;
     margin: 0;
     padding-top: 3px;
     font-size: 1.1rem;
@@ -186,7 +189,7 @@ const name = project.title.split(':')[0];
   }
 
   section .large {
-    max-width: 40ch;
+    max-width: 26.6em;
     padding-top: 0;
     font-size: clamp(1.3rem, 2.4vw, 1.75rem);
     line-height: 1.35;

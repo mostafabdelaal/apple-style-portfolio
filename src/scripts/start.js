@@ -10,6 +10,12 @@
   } catch {}
   root.dataset.theme = stored ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
+  // Phones colour the browser bar to match the page.
+  const bar = document.querySelector('meta[name=theme-color]');
+  const colourBar = () => (bar.content = root.dataset.theme === 'light' ? '#e9edf4' : '#07080b');
+  colourBar();
+  new MutationObserver(colourBar).observe(root, { attributeFilter: ['data-theme'] });
+
   // Name the picture and title shared by a project's card and its page, so the
   // browser can grow one into the other. Both pages agree on the same project:
   // the one on the far side if this page has a card for it, else this page's own.
@@ -37,7 +43,7 @@
   addEventListener('pagereveal', (event) => {
     if (!event.viewTransition) return;
     root.classList.add('arrived');
-    pair(self.navigation?.activation?.from?.url ?? document.referrer);
+    pair(window.navigation?.activation?.from?.url ?? document.referrer);
     event.viewTransition.finished.finally(clear);
   });
 })();
